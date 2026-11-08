@@ -7,6 +7,8 @@ const keysByCode: Record<string, string> = {
     'discountCode.errors.takenByWelcomeCode',
   [WelcomeCodeErrorCode.CodeTakenByPromotionCode]:
     'discountCode.errors.takenByPromotionCode',
+  [WelcomeCodeErrorCode.PromotionCodePeriodOverlap]:
+    'discountCode.errors.periodOverlap',
   [WelcomeCodeErrorCode.Invalid]: 'welcomeCode.errors.invalid',
   [WelcomeCodeErrorCode.NotFound]: 'welcomeCode.errors.notFound'
 }

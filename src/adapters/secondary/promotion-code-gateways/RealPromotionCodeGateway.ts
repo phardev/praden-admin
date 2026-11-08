@@ -5,6 +5,7 @@ import {
 } from '@core/entities/promotionCode'
 import { PromotionCodeStats } from '@core/entities/promotionCodeStats'
 import { PromotionCodeGateway } from '@core/gateways/promotionCodeGateway'
+import { UUID } from '@core/types/types'
 import { EditPromotionCodeDTO } from '@core/usecases/promotion-codes/promotion-code-edition/editPromotionCode'
 import { RealGateway } from '../order-gateways/RealOrderGateway'
 
@@ -21,16 +22,16 @@ export class RealPromotionCodeGateway
     return Promise.resolve(res.data)
   }
 
-  async getByCode(code: string): Promise<PromotionCode> {
+  async getByUuid(uuid: UUID): Promise<PromotionCode> {
     const res = await axiosWithBearer.get(
-      `${this.baseUrl}/promotion-codes/${code}`
+      `${this.baseUrl}/promotion-codes/${uuid}`
     )
     return Promise.resolve(res.data)
   }
 
-  async getStats(code: string): Promise<PromotionCodeStats> {
+  async getStats(uuid: UUID): Promise<PromotionCodeStats> {
     const res = await axiosWithBearer.get(
-      `${this.baseUrl}/promotion-codes/${code}/stats`
+      `${this.baseUrl}/promotion-codes/${uuid}/stats`
     )
     return Promise.resolve({
       usageCount: res.data.totalUsage,
@@ -58,9 +59,9 @@ export class RealPromotionCodeGateway
     return Promise.resolve(res.data)
   }
 
-  async edit(code: string, dto: EditPromotionCodeDTO): Promise<PromotionCode> {
+  async edit(uuid: UUID, dto: EditPromotionCodeDTO): Promise<PromotionCode> {
     const res = await axiosWithBearer.patch(
-      `${this.baseUrl}/promotion-codes/${code}`,
+      `${this.baseUrl}/promotion-codes/${uuid}`,
       this.createBody(dto),
       {
         headers: {

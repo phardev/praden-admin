@@ -19,6 +19,12 @@ describe('Discount code error message VM', () => {
     ).toBe('discountCode.errors.takenByPromotionCode')
   })
 
+  it('should explain that a promotion code with this text is already valid on the period', () => {
+    expect(
+      discountCodeErrorMessageKey(backendError('PROMOTION_CODE_PERIOD_OVERLAP'))
+    ).toBe('discountCode.errors.periodOverlap')
+  })
+
   it('should explain that the welcome code is invalid', () => {
     expect(
       discountCodeErrorMessageKey(backendError('WELCOME_CODE_INVALID'))

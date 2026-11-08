@@ -1,6 +1,7 @@
 import { PromotionCodeDoesNotExistsError } from '@core/errors/PromotionCodeDoesNotExistsError'
 import { PromotionCodeWithSameCodeAlreadyExistsError } from '@core/errors/PromotionCodeWithSameCodeAlreadyExistsError'
 import { UuidGenerator } from '@core/gateways/uuidGenerator'
+import { UUID } from '@core/types/types'
 import { EditPromotionCodeDTO } from '@core/usecases/promotion-codes/promotion-code-edition/editPromotionCode'
 import {
   CreatePromotionCodeDTO,
@@ -22,10 +23,10 @@ export class InMemoryPromotionCodeGateway implements PromotionCodeGateway {
     return Promise.resolve(JSON.parse(JSON.stringify(this.promotionCodes)))
   }
 
-  getByCode(code: string): Promise<PromotionCode> {
-    const promotionCode = this.promotionCodes.find((pc) => pc.code === code)
+  getByUuid(uuid: UUID): Promise<PromotionCode> {
+    const promotionCode = this.promotionCodes.find((pc) => pc.uuid === uuid)
     if (!promotionCode) {
-      throw new PromotionCodeDoesNotExistsError(code)
+      throw new PromotionCodeDoesNotExistsError(uuid)
     }
     return Promise.resolve(JSON.parse(JSON.stringify(promotionCode)))
   }
@@ -41,12 +42,12 @@ export class InMemoryPromotionCodeGateway implements PromotionCodeGateway {
     return Promise.resolve(JSON.parse(JSON.stringify(created)))
   }
 
-  edit(code: string, dto: EditPromotionCodeDTO): Promise<PromotionCode> {
-    const index = this.promotionCodes.findIndex((pc) => pc.code === code)
+  edit(uuid: UUID, dto: EditPromotionCodeDTO): Promise<PromotionCode> {
+    const index = this.promotionCodes.findIndex((pc) => pc.uuid === uuid)
     if (index < 0) {
-      throw new PromotionCodeDoesNotExistsError(code)
+      throw new PromotionCodeDoesNotExistsError(uuid)
     }
-    if (code !== dto.code) {
+    if (dto.code && this.promotionCodes[index].code !== dto.code) {
       this.verifyThatPromotionCodeWithSameCodeDoesNotAlreadyExists(dto.code!)
     }
     this.promotionCodes[index] = Object.assign(this.promotionCodes[index], dto)
@@ -64,10 +65,10 @@ export class InMemoryPromotionCodeGateway implements PromotionCodeGateway {
     }
   }
 
-  async getStats(code: string): Promise<PromotionCodeStats> {
-    const stats = this.stats.get(code)
+  async getStats(uuid: UUID): Promise<PromotionCodeStats> {
+    const stats = this.stats.get(uuid)
     if (!stats) {
-      throw new PromotionCodeDoesNotExistsError(code)
+      throw new PromotionCodeDoesNotExistsError(uuid)
     }
     return Promise.resolve(JSON.parse(JSON.stringify(stats)))
   }
@@ -76,7 +77,7 @@ export class InMemoryPromotionCodeGateway implements PromotionCodeGateway {
     this.promotionCodes = promotionCodes
   }
 
-  feedStatsFor(code: string, stats: PromotionCodeStats) {
-    this.stats.set(code, stats)
+  feedStatsFor(uuid: UUID, stats: PromotionCodeStats) {
+    this.stats.set(uuid, stats)
   }
 }

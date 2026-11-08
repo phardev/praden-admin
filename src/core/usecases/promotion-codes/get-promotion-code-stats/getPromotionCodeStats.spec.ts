@@ -7,6 +7,10 @@ import {
   newSitePromotionCodeStats,
   tenEuroFixedPromotionCodeStats
 } from '@utils/testData/promotionCodeStats'
+import {
+  newSitePromotionCode,
+  tenEuroFixedPromotionCode
+} from '@utils/testData/promotionCodes'
 import { createPinia, setActivePinia } from 'pinia'
 
 describe('Get promotion code stats', () => {
@@ -23,21 +27,30 @@ describe('Get promotion code stats', () => {
 
   describe('Load stats for a promotion code', () => {
     it('should save stats in store', async () => {
-      givenPromotionCodeStatsExist('FIXED', tenEuroFixedPromotionCodeStats)
-      await whenGetPromotionCodeStats('FIXED')
+      givenPromotionCodeStatsExist(
+        tenEuroFixedPromotionCode.uuid,
+        tenEuroFixedPromotionCodeStats
+      )
+      await whenGetPromotionCodeStats(tenEuroFixedPromotionCode.uuid)
       expectStatsInStoreToBe(tenEuroFixedPromotionCodeStats)
     })
 
     it('should save different stats in store', async () => {
-      givenPromotionCodeStatsExist('NEW SITE', newSitePromotionCodeStats)
-      await whenGetPromotionCodeStats('NEW SITE')
+      givenPromotionCodeStatsExist(
+        newSitePromotionCode.uuid,
+        newSitePromotionCodeStats
+      )
+      await whenGetPromotionCodeStats(newSitePromotionCode.uuid)
       expectStatsInStoreToBe(newSitePromotionCodeStats)
     })
   })
 
   describe('Loading states', () => {
     beforeEach(() => {
-      givenPromotionCodeStatsExist('FIXED', tenEuroFixedPromotionCodeStats)
+      givenPromotionCodeStatsExist(
+        tenEuroFixedPromotionCode.uuid,
+        tenEuroFixedPromotionCodeStats
+      )
     })
 
     it('should start loading', async () => {
@@ -45,11 +58,11 @@ describe('Get promotion code stats', () => {
         expect(state.isLoading).toBe(true)
         unsubscribe()
       })
-      await whenGetPromotionCodeStats('FIXED')
+      await whenGetPromotionCodeStats(tenEuroFixedPromotionCode.uuid)
     })
 
     it('should stop loading', async () => {
-      await whenGetPromotionCodeStats('FIXED')
+      await whenGetPromotionCodeStats(tenEuroFixedPromotionCode.uuid)
       expect(promotionCodeStore.isLoading).toBe(false)
     })
   })

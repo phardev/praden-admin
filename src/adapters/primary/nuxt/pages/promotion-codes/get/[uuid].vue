@@ -53,7 +53,7 @@ const { t } = useI18n()
 const vm = ref()
 const statsVM = ref()
 const route = useRoute()
-const code = String(route.params.code)
+const uuid = String(route.params.uuid)
 const router = useRouter()
 const routeName = String(router.currentRoute.value.name ?? '')
 
@@ -94,14 +94,14 @@ const chartColors = {
 
 onMounted(async () => {
   await Promise.all([
-    getPromotionCode(code, usePromotionCodeGateway()),
-    getPromotionCodeStats(code, usePromotionCodeGateway())
+    getPromotionCode(uuid, usePromotionCodeGateway()),
+    getPromotionCodeStats(uuid, usePromotionCodeGateway())
   ])
   vm.value = promotionCodeFormGetVM(routeName)
   statsVM.value = promotionCodeStatsVM()
 })
 
 const edit = () => {
-  router.push(`/promotion-codes/edit/${code}`)
+  router.push(`/promotion-codes/edit/${uuid}`)
 }
 </script>

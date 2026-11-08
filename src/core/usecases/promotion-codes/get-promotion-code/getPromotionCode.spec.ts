@@ -26,12 +26,12 @@ describe('Get promotion code', () => {
   describe('The promotion code exists', () => {
     it('should save it in the store', async () => {
       givenExistingPromotionCodes(tenEuroFixedPromotionCode)
-      await whenGetPromotionCode(tenEuroFixedPromotionCode.code)
+      await whenGetPromotionCode(tenEuroFixedPromotionCode.uuid)
       expectCurrentPromotionCodeToBe(tenEuroFixedPromotionCode)
     })
     it('should save another one in the store', async () => {
       givenExistingPromotionCodes(limitedInTimePromotionCode)
-      await whenGetPromotionCode(limitedInTimePromotionCode.code)
+      await whenGetPromotionCode(limitedInTimePromotionCode.uuid)
       expectCurrentPromotionCodeToBe(limitedInTimePromotionCode)
     })
   })
@@ -55,10 +55,10 @@ describe('Get promotion code', () => {
           unsubscribe()
         }
       )
-      await whenGetPromotionCode(newSitePromotionCode.code)
+      await whenGetPromotionCode(newSitePromotionCode.uuid)
     })
     it('should be aware that loading is over', async () => {
-      await whenGetPromotionCode(newSitePromotionCode.code)
+      await whenGetPromotionCode(newSitePromotionCode.uuid)
       expect(promotionCodeStore.isLoading).toBe(false)
     })
   })

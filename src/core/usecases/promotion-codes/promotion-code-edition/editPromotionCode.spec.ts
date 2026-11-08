@@ -35,7 +35,7 @@ describe('Promotion code edition', () => {
           minimumAmount: 6000
         }
       }
-      await whenEditPromotionCode(fifteenPercentPromotionCode.code)
+      await whenEditPromotionCode(fifteenPercentPromotionCode.uuid)
       expectedPromotionCode = {
         ...fifteenPercentPromotionCode,
         amount: 250,
@@ -70,10 +70,10 @@ describe('Promotion code edition', () => {
           unsubscribe()
         }
       )
-      await whenEditPromotionCode(tenEuroFixedPromotionCode.code)
+      await whenEditPromotionCode(tenEuroFixedPromotionCode.uuid)
     })
     it('should be aware that loading is over', async () => {
-      await whenEditPromotionCode(tenEuroFixedPromotionCode.code)
+      await whenEditPromotionCode(tenEuroFixedPromotionCode.uuid)
       expect(promotionCodeStore.isLoading).toBe(false)
     })
   })
@@ -99,7 +99,7 @@ describe('Promotion code edition', () => {
       })
       it('should throw an error', async () => {
         await expect(
-          whenEditPromotionCode(tenEuroFixedPromotionCode.code)
+          whenEditPromotionCode(tenEuroFixedPromotionCode.uuid)
         ).rejects.toThrow(PromotionCodeWithSameCodeAlreadyExistsError)
       })
     })

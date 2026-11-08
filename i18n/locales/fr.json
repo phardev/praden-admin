@@ -1526,7 +1526,8 @@
   "discountCode": {
     "errors": {
       "takenByWelcomeCode": "Ce code est déjà utilisé par un code de bienvenue. Choisissez un autre code.",
-      "takenByPromotionCode": "Ce code est déjà utilisé par un code promotion. Choisissez un autre code."
+      "takenByPromotionCode": "Ce code est déjà utilisé par un code promotion. Choisissez un autre code.",
+      "periodOverlap": "Un code promotion avec ce texte est déjà valable sur cette période. Changez les dates ou le code."
     }
   },
   "welcomeCode": {

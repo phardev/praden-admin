@@ -21,7 +21,7 @@ tab-group.border-b.border-gray-200(as="div")
         :headers="group.table.headers"
         :items="group.table.items"
         :is-loading="promotionCodesVm.isLoading"
-        item-key="code"
+        item-key="uuid"
         @clicked="clicked"
       )
         template(#startDate="{ item }")
@@ -44,8 +44,8 @@ defineProps({
   }
 })
 
-const clicked = (code: string) => {
+const clicked = (uuid: string) => {
   const router = useRouter()
-  router.push(`/promotion-codes/get/${code}`)
+  router.push(`/promotion-codes/get/${uuid}`)
 }
 </script>

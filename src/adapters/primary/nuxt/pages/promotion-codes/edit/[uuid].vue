@@ -18,12 +18,12 @@ definePageMeta({ layout: 'main' })
 
 const vm = ref()
 const route = useRoute()
-const code = String(route.params.code)
+const uuid = String(route.params.uuid)
 const router = useRouter()
 const routeName = String(router.currentRoute.value.name ?? '')
 
 onMounted(async () => {
-  await getPromotionCode(code, usePromotionCodeGateway())
+  await getPromotionCode(uuid, usePromotionCodeGateway())
   vm.value = promotionCodeFormEditVM(routeName)
 })
 
@@ -31,7 +31,7 @@ const { showDiscountCodeError } = useDiscountCodeErrorToast()
 
 const edit = async () => {
   try {
-    await editPromotionCode(code, vm.value.getDto(), usePromotionCodeGateway())
+    await editPromotionCode(uuid, vm.value.getDto(), usePromotionCodeGateway())
     router.push('/promotion-codes')
   } catch (error) {
     showDiscountCodeError(error)
