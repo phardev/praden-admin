@@ -15,6 +15,11 @@ import type {
 } from '@core/entities/dashboard'
 import { useStatsStore } from '@store/statsStore'
 
+export const TURNOVER_MILESTONE_IN_EUROS = 1_000_000
+
+const isTurnoverMilestoneReachedFor = (turnoverInEuros: number): boolean =>
+  turnoverInEuros >= TURNOVER_MILESTONE_IN_EUROS
+
 export const calculateEvolution = (
   current: number,
   previous: number
@@ -174,6 +179,7 @@ export interface DashboardVM {
   userStatistics: UserStatistics
   revenueByTaxRate: RevenueByTaxRateVM[]
   cartStatistics: CartStatisticsVM
+  isTurnoverMilestoneReached: boolean
 }
 
 export const getDashboardVM = (): DashboardVM => {
@@ -218,7 +224,8 @@ export const getDashboardVM = (): DashboardVM => {
         }
       },
       revenueByTaxRate: [],
-      cartStatistics: emptyCartStatisticsVM()
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
     }
   }
 
@@ -231,12 +238,14 @@ export const getDashboardVM = (): DashboardVM => {
       averageBasketValue: sale.averageBasketValue / 100
     }))
 
+  const turnoverInEuros = dashboard.totalSales.turnover / 100
+
   return {
     monthlySales: mapSalesToVM(dashboard.monthlySales),
     previousYearMonthlySales: mapSalesToVM(dashboard.previousYearMonthlySales),
     totalSales: {
       ...dashboard.totalSales,
-      turnover: dashboard.totalSales.turnover / 100,
+      turnover: turnoverInEuros,
       turnoverHT: dashboard.totalSales.turnoverHT / 100,
       canceledTurnover: dashboard.totalSales.canceledTurnover / 100,
       deliveryPrice: dashboard.totalSales.deliveryPrice / 100,
@@ -262,6 +271,7 @@ export const getDashboardVM = (): DashboardVM => {
       revenueTTC: entry.revenueTTC / 100,
       kind: entry.kind
     })),
-    cartStatistics: cartStatisticsVMOf(dashboard.cartStatistics)
+    cartStatistics: cartStatisticsVMOf(dashboard.cartStatistics),
+    isTurnoverMilestoneReached: isTurnoverMilestoneReachedFor(turnoverInEuros)
   }
 }

@@ -10,7 +10,8 @@ import {
   calculateEvolution,
   DashboardVM,
   emptyCartStatisticsVM,
-  getDashboardVM
+  getDashboardVM,
+  TURNOVER_MILESTONE_IN_EUROS
 } from './getDashboardVM'
 
 describe('getDashboardVM', () => {
@@ -187,7 +188,8 @@ describe('getDashboardVM', () => {
         revenueTTC: entry.revenueTTC / 100,
         kind: entry.kind
       })),
-      cartStatistics: emptyCartStatisticsVM()
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
     })
   })
 
@@ -325,8 +327,43 @@ describe('getDashboardVM', () => {
         }
       },
       revenueByTaxRate: [],
-      cartStatistics: emptyCartStatisticsVM()
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
     })
+  })
+})
+
+describe('turnover milestone', () => {
+  const milestoneInCents = TURNOVER_MILESTONE_IN_EUROS * 100
+
+  const givenTotalTurnoverInCents = (turnover: number) => {
+    const dashboard = emptyDashboard()
+    useStatsStore().dashboard = {
+      ...dashboard,
+      totalSales: { ...dashboard.totalSales, turnover }
+    }
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('should not be reached below the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents - 1)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(false)
+  })
+
+  it('should be reached exactly at the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(true)
+  })
+
+  it('should be reached above the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents + 1)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(true)
   })
 })
 

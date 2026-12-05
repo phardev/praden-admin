@@ -118,19 +118,28 @@ div(v-if="permissions.canAccessDashboard")
     icon.animate-spin.h-8.w-8(name="i-heroicons-arrow-path")
   .dashboard-content(v-else)
     .grid.grid-cols-1.gap-4.mb-8(class="md:grid-cols-2 lg:grid-cols-3")
-      UCard(v-for="(stat, index) in statsCards" :key="index")
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ stat.title }}
-        template(#default)
-          .text-center(v-if="stat.showDualYear")
-            p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-            p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
-              | {{ previousYear }}:&nbsp;
-              span.font-medium {{ stat.isApplicableWithProductFilters ? stat.previousYearValue : areProductFiltersApplied ? 'N/A' : stat.previousYearValue }}
-          .text-center(v-else)
-            p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-          p.text-sm.text-gray-500.text-center.mt-2 {{ stat.description }}
+      template(v-for="(stat, index) in statsCards" :key="index")
+        TurnoverMilestoneCard(
+          v-if="stat.isTurnoverMilestone"
+          :title="stat.title"
+          :value="stat.amount"
+          :previous-year-value="stat.previousYearValue"
+          :description="stat.description"
+          :previous-year="previousYear"
+        )
+        UCard(v-else)
+          template(#header)
+            .text-center
+              h3.text-lg.font-medium {{ stat.title }}
+          template(#default)
+            .text-center(v-if="stat.showDualYear")
+              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
+              p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
+                | {{ previousYear }}:&nbsp;
+                span.font-medium {{ stat.isApplicableWithProductFilters ? stat.previousYearValue : areProductFiltersApplied ? 'N/A' : stat.previousYearValue }}
+            .text-center(v-else)
+              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
+            p.text-sm.text-gray-500.text-center.mt-2 {{ stat.description }}
 
     .grid.grid-cols-1.gap-6.mb-8(class="lg:grid-cols-2")
       UCard
@@ -389,6 +398,7 @@ import LaboratoriesPieChart from '../../components/molecules/LaboratoriesPieChar
 import MonthlyNewsletterChart from '../../components/molecules/MonthlyNewsletterChart.vue'
 import NewsletterAdoptionPieChart from '../../components/molecules/NewsletterAdoptionPieChart.vue'
 import ProductStockPieChart from '../../components/molecules/ProductStockPieChart.vue'
+import TurnoverMilestoneCard from '../../components/molecules/TurnoverMilestoneCard.vue'
 import { useDashboardData } from '../../composables/useDashboardData'
 
 definePageMeta({ layout: 'main' })
@@ -469,7 +479,9 @@ const statsCards = computed(() => [
     ),
     description: t('dashboard.revenue'),
     isApplicableWithProductFilters: true,
-    showDualYear: true
+    showDualYear: true,
+    isTurnoverMilestone: dashboard.value.isTurnoverMilestoneReached,
+    amount: dashboard.value.totalSales.turnover
   },
   {
     title: t('dashboard.totalTurnoverHT'),
