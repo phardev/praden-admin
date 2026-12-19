@@ -41,6 +41,44 @@ export interface MonthlySalesVM
   averageBasketValue: number
 }
 
+export type EvolutionMetric = 'count' | 'turnover'
+
+const MONTHS_OF_YEAR = Array.from({ length: 12 }, (_, index) =>
+  String(index + 1).padStart(2, '0')
+)
+
+const indexByMonthOfYear = (
+  data: MonthlySalesVM[]
+): Map<string, MonthlySalesVM> =>
+  new Map(data.map((item) => [item.month.split('-')[1], item]))
+
+const sumMetric = (data: MonthlySalesVM[], metric: EvolutionMetric): number =>
+  data.reduce((total, item) => total + item[metric], 0)
+
+export const computeMonthlyEvolutions = (
+  currentYearData: MonthlySalesVM[],
+  previousYearData: MonthlySalesVM[],
+  metric: EvolutionMetric
+): (number | null)[] => {
+  const currentByMonth = indexByMonthOfYear(currentYearData)
+  const previousByMonth = indexByMonthOfYear(previousYearData)
+  const monthlyEvolutions = MONTHS_OF_YEAR.map((month) => {
+    const current = currentByMonth.get(month)
+    if (!current) {
+      return null
+    }
+    return calculateEvolution(
+      current[metric],
+      previousByMonth.get(month)?.[metric] ?? 0
+    )
+  })
+  const yearEvolution = calculateEvolution(
+    sumMetric(currentYearData, metric),
+    sumMetric(previousYearData, metric)
+  )
+  return [...monthlyEvolutions, yearEvolution]
+}
+
 export interface TotalSalesVM
   extends Omit<
     TotalSales,

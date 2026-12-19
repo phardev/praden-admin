@@ -8,9 +8,11 @@ import { useStatsStore } from '@store/statsStore'
 import { createPinia, setActivePinia } from 'pinia'
 import {
   calculateEvolution,
+  computeMonthlyEvolutions,
   DashboardVM,
   emptyCartStatisticsVM,
   getDashboardVM,
+  type MonthlySalesVM,
   TURNOVER_MILESTONE_IN_EUROS
 } from './getDashboardVM'
 
@@ -378,5 +380,47 @@ describe('calculateEvolution', () => {
     const result = calculateEvolution(1200, 1000)
 
     expect(result).toBe(20)
+  })
+})
+
+describe('computeMonthlyEvolutions', () => {
+  const monthlySales = (
+    month: string,
+    count: number,
+    turnover: number
+  ): MonthlySalesVM => ({
+    month,
+    count,
+    turnover,
+    canceledTurnover: 0,
+    deliveryPrice: 0,
+    averageBasketValue: 0
+  })
+
+  const currentYear = [
+    monthlySales('2026-01', 150, 1100),
+    monthlySales('2026-02', 50, 400)
+  ]
+  const previousYear = [
+    monthlySales('2025-01', 100, 1000),
+    monthlySales('2025-02', 100, 500),
+    monthlySales('2025-03', 50, 500)
+  ]
+  const monthsWithoutCurrentData = Array(10).fill(null)
+
+  it('should compute order count evolution per month and for the whole year', () => {
+    const result = computeMonthlyEvolutions(currentYear, previousYear, 'count')
+
+    expect(result).toStrictEqual([50, -50, ...monthsWithoutCurrentData, -20])
+  })
+
+  it('should compute turnover evolution per month and for the whole year', () => {
+    const result = computeMonthlyEvolutions(
+      currentYear,
+      previousYear,
+      'turnover'
+    )
+
+    expect(result).toStrictEqual([10, -20, ...monthsWithoutCurrentData, -25])
   })
 })
