@@ -1,7 +1,8 @@
 import { axiosWithBearer } from '@adapters/primary/nuxt/utils/axios'
 import { RealGateway } from '@adapters/secondary/order-gateways/RealOrderGateway'
-import { Dashboard } from '@core/entities/dashboard'
-import {
+import type { Dashboard, ProductByCategory } from '@core/entities/dashboard'
+import type {
+  CategoryQuantitiesParams,
   DashboardGateway,
   DashboardParams
 } from '@core/gateways/dashboardGateway'
@@ -15,6 +16,22 @@ export class RealDashboardGateway
   }
 
   async getDashboardData(params: DashboardParams): Promise<Dashboard> {
+    return this.fetchWithParams<Dashboard>('/dashboard', params)
+  }
+
+  async getCategoryQuantities(
+    params: CategoryQuantitiesParams
+  ): Promise<ProductByCategory[]> {
+    return this.fetchWithParams<ProductByCategory[]>(
+      '/dashboard/category-quantities',
+      params
+    )
+  }
+
+  private async fetchWithParams<T>(
+    path: string,
+    params: DashboardParams
+  ): Promise<T> {
     const queryParams = new URLSearchParams()
 
     if (params.productLimit) {
@@ -42,12 +59,12 @@ export class RealDashboardGateway
       queryParams.append('timezone', params.timezone)
     }
 
-    const url = `${this.baseUrl}/dashboard${
+    const url = `${this.baseUrl}${path}${
       queryParams.toString() ? '?' + queryParams.toString() : ''
     }`
 
     try {
-      const response = await axiosWithBearer.get<Dashboard>(url)
+      const response = await axiosWithBearer.get<T>(url)
       return response.data
     } catch (error) {
       console.error('Error fetching dashboard data:', error)

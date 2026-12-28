@@ -5,23 +5,19 @@ import type {
 import type { UUID } from '@core/types/types'
 import { type CategoryBreakdown, useStatsStore } from '@store/statsStore'
 
-const SMALLEST_PRODUCT_LIMIT = 1
-
 const fetchBreakdown = async (
   categoryUuid: UUID,
-  params: DashboardParams,
+  { productLimit: _productLimit, ...filters }: DashboardParams,
   dashboardGateway: DashboardGateway
 ): Promise<CategoryBreakdown> => {
   try {
-    const { productQuantitiesByCategory } =
-      await dashboardGateway.getDashboardData({
-        ...params,
-        categoryUuid,
-        productLimit: SMALLEST_PRODUCT_LIMIT
-      })
+    const categoryQuantities = await dashboardGateway.getCategoryQuantities({
+      ...filters,
+      categoryUuid
+    })
     return {
       status: 'loaded',
-      categories: productQuantitiesByCategory.filter(
+      categories: categoryQuantities.filter(
         ({ parentUuid }) => parentUuid === categoryUuid
       )
     }

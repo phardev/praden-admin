@@ -1,5 +1,8 @@
 import { emptyDashboard } from '@core/entities/dashboard'
-import type { DashboardParams } from '@core/gateways/dashboardGateway'
+import type {
+  CategoryQuantitiesParams,
+  DashboardParams
+} from '@core/gateways/dashboardGateway'
 import { InMemoryDashboardGateway } from '@core/usecases/dashboard/get-dashboard/inMemoryDashboardGateway'
 import { useStatsStore } from '@store/statsStore'
 import {
@@ -13,11 +16,11 @@ import { loadCategoryBreakdown } from './loadCategoryBreakdown'
 describe('Load category breakdown', () => {
   let statsStore: ReturnType<typeof useStatsStore>
   let dashboardGateway: InMemoryDashboardGateway
-  const params: DashboardParams = {
+  const filters: CategoryQuantitiesParams = {
     laboratoryUuid: 'laboratory-uuid',
-    productLimit: 50,
     timezone: 'Europe/Paris'
   }
+  const params: DashboardParams = { ...filters, productLimit: 50 }
 
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -40,8 +43,8 @@ describe('Load category breakdown', () => {
 
   it('should keep the applied filters', async () => {
     await whenLoadBreakdown()
-    expect(dashboardGateway.receivedParams).toStrictEqual([
-      { ...params, categoryUuid: dermocosmeticSales.uuid, productLimit: 1 }
+    expect(dashboardGateway.receivedCategoryQuantitiesParams).toStrictEqual([
+      { ...filters, categoryUuid: dermocosmeticSales.uuid }
     ])
   })
 
@@ -61,7 +64,7 @@ describe('Load category breakdown', () => {
   it('should not fetch a known breakdown again', async () => {
     await whenLoadBreakdown()
     await whenLoadBreakdown()
-    expect(dashboardGateway.receivedParams.length).toBe(1)
+    expect(dashboardGateway.receivedCategoryQuantitiesParams.length).toBe(1)
   })
 
   it('should not replace the dashboard', async () => {

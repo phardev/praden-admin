@@ -1,4 +1,4 @@
-import { Dashboard } from '@core/entities/dashboard'
+import type { Dashboard, ProductByCategory } from '@core/entities/dashboard'
 
 export interface DashboardParams {
   productLimit?: number
@@ -10,6 +10,11 @@ export interface DashboardParams {
   timezone?: string
 }
 
+export type CategoryQuantitiesParams = Omit<DashboardParams, 'productLimit'>
+
 export interface DashboardGateway {
   getDashboardData(params: DashboardParams): Promise<Dashboard>
+  getCategoryQuantities(
+    params: CategoryQuantitiesParams
+  ): Promise<ProductByCategory[]>
 }
