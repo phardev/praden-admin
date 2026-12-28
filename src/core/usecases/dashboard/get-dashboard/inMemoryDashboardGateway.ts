@@ -1,7 +1,7 @@
 import {
+  type CategoryQuantities,
   type Dashboard,
-  emptyCartStatistics,
-  ProductByCategory
+  emptyCartStatistics
 } from '@core/entities/dashboard'
 import type {
   CategoryQuantitiesParams,
@@ -14,7 +14,7 @@ export class InMemoryDashboardGateway implements DashboardGateway {
   private mockData: Dashboard
   public receivedTimezone?: string
   receivedCategoryQuantitiesParams: CategoryQuantitiesParams[] = []
-  private categorySales: Record<UUID, ProductByCategory[]> = {}
+  private categoryQuantities: Record<UUID, CategoryQuantities> = {}
   private error: Error | undefined
 
   constructor() {
@@ -41,6 +41,7 @@ export class InMemoryDashboardGateway implements DashboardGateway {
       ordersByDeliveryMethod: [],
       ordersByLaboratory: [],
       productQuantitiesByCategory: [],
+      soldQuantity: 0,
       productStockStats: {
         inStockCount: 0,
         outOfStockCount: 0
@@ -106,6 +107,8 @@ export class InMemoryDashboardGateway implements DashboardGateway {
     )
     const averageBasketValue = totalCount > 0 ? totalTurnover / totalCount : 0
 
+    const { soldQuantity, categories } = this.categoryQuantitiesFor(params)
+
     return {
       monthlySales: filteredMonthlySales,
       previousYearMonthlySales: this.mockData.previousYearMonthlySales,
@@ -121,7 +124,8 @@ export class InMemoryDashboardGateway implements DashboardGateway {
       topProducts: filteredTopProducts,
       ordersByDeliveryMethod: this.mockData.ordersByDeliveryMethod,
       ordersByLaboratory: this.mockData.ordersByLaboratory,
-      productQuantitiesByCategory: this.categorySalesFor(params),
+      productQuantitiesByCategory: categories,
+      soldQuantity,
       productStockStats: this.mockData.productStockStats,
       userStatistics: this.mockData.userStatistics,
       revenueByTaxRate: this.mockData.revenueByTaxRate,
@@ -131,19 +135,29 @@ export class InMemoryDashboardGateway implements DashboardGateway {
 
   async getCategoryQuantities(
     params: CategoryQuantitiesParams
-  ): Promise<ProductByCategory[]> {
+  ): Promise<CategoryQuantities> {
     this.receivedCategoryQuantitiesParams.push(params)
     if (this.error) throw this.error
-    return this.categorySalesFor(params)
+    return this.categoryQuantitiesFor(params)
   }
 
-  private categorySalesFor({ categoryUuid }: CategoryQuantitiesParams) {
-    const categorySales = categoryUuid && this.categorySales[categoryUuid]
-    return categorySales || this.mockData.productQuantitiesByCategory
+  private categoryQuantitiesFor({
+    categoryUuid
+  }: CategoryQuantitiesParams): CategoryQuantities {
+    const fed = categoryUuid && this.categoryQuantities[categoryUuid]
+    return (
+      fed || {
+        soldQuantity: this.mockData.soldQuantity,
+        categories: this.mockData.productQuantitiesByCategory
+      }
+    )
   }
 
-  feedWithCategorySales(categoryUuid: UUID, sales: ProductByCategory[]) {
-    this.categorySales[categoryUuid] = sales
+  feedWithCategoryQuantities(
+    categoryUuid: UUID,
+    quantities: CategoryQuantities
+  ) {
+    this.categoryQuantities[categoryUuid] = quantities
   }
 
   failWith(error: Error) {

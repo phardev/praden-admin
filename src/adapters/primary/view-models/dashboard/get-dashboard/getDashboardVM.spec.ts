@@ -119,6 +119,7 @@ describe('getDashboardVM', () => {
           parentUuid: null
         }
       ],
+      soldQuantity: 1154,
       productStockStats: {
         inStockCount: 750,
         outOfStockCount: 250
@@ -183,6 +184,7 @@ describe('getDashboardVM', () => {
       ordersByDeliveryMethod: mockDashboard.ordersByDeliveryMethod,
       ordersByLaboratory: mockDashboard.ordersByLaboratory,
       productQuantitiesByCategory: mockDashboard.productQuantitiesByCategory,
+      soldQuantity: mockDashboard.soldQuantity,
       productStockStats: mockDashboard.productStockStats,
       userStatistics: mockDashboard.userStatistics,
       revenueByTaxRate: mockDashboard.revenueByTaxRate.map((entry) => ({
@@ -314,6 +316,7 @@ describe('getDashboardVM', () => {
       ordersByDeliveryMethod: [],
       ordersByLaboratory: [],
       productQuantitiesByCategory: [],
+      soldQuantity: 0,
       productStockStats: {
         inStockCount: 0,
         outOfStockCount: 0

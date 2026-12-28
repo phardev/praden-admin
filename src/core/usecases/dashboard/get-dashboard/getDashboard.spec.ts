@@ -183,6 +183,7 @@ describe('GetDashboard', () => {
           parentUuid: '67362b96-80f7-452b-9ef0-7b85b90d7608'
         }
       ],
+      soldQuantity: 500,
       userStatistics: {
         totalCustomers: 1250,
         customersWithOrders: 820,
@@ -240,6 +241,7 @@ describe('GetDashboard', () => {
       ordersByDeliveryMethod: mockData.ordersByDeliveryMethod,
       ordersByLaboratory: mockData.ordersByLaboratory,
       productQuantitiesByCategory: mockData.productQuantitiesByCategory,
+      soldQuantity: mockData.soldQuantity,
       productStockStats: mockData.productStockStats,
       userStatistics: mockData.userStatistics,
       revenueByTaxRate: mockData.revenueByTaxRate,
@@ -269,6 +271,7 @@ describe('GetDashboard', () => {
       ordersByDeliveryMethod: mockData.ordersByDeliveryMethod,
       ordersByLaboratory: mockData.ordersByLaboratory,
       productQuantitiesByCategory: mockData.productQuantitiesByCategory,
+      soldQuantity: mockData.soldQuantity,
       productStockStats: mockData.productStockStats,
       userStatistics: mockData.userStatistics,
       revenueByTaxRate: mockData.revenueByTaxRate,
@@ -290,6 +293,7 @@ describe('GetDashboard', () => {
       ordersByDeliveryMethod: mockData.ordersByDeliveryMethod,
       ordersByLaboratory: mockData.ordersByLaboratory,
       productQuantitiesByCategory: mockData.productQuantitiesByCategory,
+      soldQuantity: mockData.soldQuantity,
       productStockStats: mockData.productStockStats,
       userStatistics: mockData.userStatistics,
       revenueByTaxRate: mockData.revenueByTaxRate,
@@ -311,6 +315,7 @@ describe('GetDashboard', () => {
       ordersByDeliveryMethod: mockData.ordersByDeliveryMethod,
       ordersByLaboratory: mockData.ordersByLaboratory,
       productQuantitiesByCategory: mockData.productQuantitiesByCategory,
+      soldQuantity: mockData.soldQuantity,
       productStockStats: mockData.productStockStats,
       userStatistics: mockData.userStatistics,
       revenueByTaxRate: mockData.revenueByTaxRate,

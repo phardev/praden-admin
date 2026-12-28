@@ -145,6 +145,7 @@ gateway.feedWith({
       count: 100
     }
   ],
+  soldQuantity: 200,
   productStockStats: {
     inStockCount: 450,
     outOfStockCount: 50

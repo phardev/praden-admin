@@ -5,6 +5,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
       ol
         li {{ rootName ?? $t('dashboard.explorer.allUniverses') }}
         li(v-for="name in exploredNames" :key="name") {{ name }}
+  p.category-explorer__note(v-if="explorer.universes.length > 0") {{ $t('dashboard.overlappingUniverses') }}
   p.category-explorer__empty(v-if="explorer.universes.length === 0") {{ $t('dashboard.noData') }}
   ul.category-explorer__accordion(v-else-if="isMobile")
     li(v-for="(universe, index) in explorer.universes" :key="universe.uuid")
@@ -13,7 +14,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
         :index="index"
         interactive
         accordion
-        show-share
+        :share-label="universeShareOf(universe)"
         @click="toggleUniverse(universe)"
       )
       DashboardExplorerLevel.category-explorer__nested(
@@ -43,7 +44,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
           )
             span.category-explorer__universe-name
               | {{ universe.name }}
-              small {{ $t('dashboard.explorer.share', { share: universe.share }) }}
+              small {{ universeShareOf(universe) }}
             span.category-explorer__universe-count {{ universe.count }}
     div
       h4.category-explorer__caption {{ categoriesCaption }}
@@ -71,6 +72,7 @@ import {
   type ExplorerItemVM,
   getCategoryExplorerVM
 } from '@adapters/primary/view-models/dashboard/category-explorer/getCategoryExplorerVM'
+import { shareOfParentKeyOf } from '@adapters/primary/view-models/dashboard/category-explorer/shareOfParentKey'
 import type { DashboardParams } from '@core/gateways/dashboardGateway'
 import { exploreCategory } from '@core/usecases/dashboard/category-exploration/explore-category/exploreCategory'
 import { exploreTopCategory } from '@core/usecases/dashboard/category-exploration/explore-top-category/exploreTopCategory'
@@ -100,6 +102,11 @@ const exploredNames = computed(() =>
     item ? [item.name] : []
   )
 )
+
+const universeShareOf = ({ share }: ExplorerItemVM): string =>
+  props.rootName
+    ? t(shareOfParentKeyOf(props.rootName), { share, name: props.rootName })
+    : t('dashboard.explorer.share', { share })
 
 const captionOf = (name: string | undefined, isSubLevel: boolean): string => {
   const level = isSubLevel ? 'subCategories' : 'categories'
@@ -266,6 +273,12 @@ watch(isRevealed, (revealed) => revealed && exploreFirstUniverse(), {
   margin: 4px 0 8px 10px;
   padding-left: 8px;
   border-left: 2px solid #f9d1f0;
+}
+
+.category-explorer__note {
+  margin-bottom: 14px;
+  color: #7a6470;
+  font-size: 13px;
 }
 
 .category-explorer__empty {

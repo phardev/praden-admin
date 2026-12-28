@@ -87,6 +87,11 @@ export interface ProductByCategory {
   parentUuid?: UUID | null
 }
 
+export interface CategoryQuantities {
+  soldQuantity: number
+  categories: ProductByCategory[]
+}
+
 export interface MonthlyCarts {
   month: string
   created: number
@@ -147,6 +152,7 @@ export interface Dashboard {
   ordersByDeliveryMethod: OrderByDeliveryMethod[]
   ordersByLaboratory: OrderByLaboratory[]
   productQuantitiesByCategory: ProductByCategory[]
+  soldQuantity: number
   productStockStats: ProductStockStats
   userStatistics: UserStatistics
   revenueByTaxRate: RevenueByTaxRate[]
@@ -171,6 +177,7 @@ export const emptyDashboard = (): Dashboard => ({
   ordersByDeliveryMethod: [],
   ordersByLaboratory: [],
   productQuantitiesByCategory: [],
+  soldQuantity: 0,
   productStockStats: { inStockCount: 0, outOfStockCount: 0 },
   userStatistics: {
     totalCustomers: 0,

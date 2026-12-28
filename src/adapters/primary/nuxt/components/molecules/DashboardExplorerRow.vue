@@ -7,7 +7,7 @@ component.explorer-row(
 )
   span.explorer-row__name
     | {{ item.name }}
-    span.explorer-row__share(v-if="showShare") {{ $t('dashboard.explorer.share', { share: item.share }) }}
+    span.explorer-row__share {{ shareLabel }}
   span.explorer-row__count
     | {{ item.count }}
     UIcon.explorer-row__chevron(
@@ -25,12 +25,12 @@ withDefaults(
   defineProps<{
     item: ExplorerItemVM
     index: number
+    shareLabel: string
     interactive?: boolean
     accordion?: boolean
-    showShare?: boolean
     light?: boolean
   }>(),
-  { interactive: false, accordion: false, showShare: false, light: false }
+  { interactive: false, accordion: false, light: false }
 )
 </script>
 
