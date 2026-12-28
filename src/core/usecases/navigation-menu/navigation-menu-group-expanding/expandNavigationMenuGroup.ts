@@ -1,0 +1,11 @@
+import type { NavigationMenuPreferencesGateway } from '@core/usecases/navigation-menu/navigation-menu-preferences/navigationMenuPreferencesGateway'
+import { useNavigationMenuStore } from '@store/navigationMenuStore'
+
+export const expandNavigationMenuGroup = (
+  title: string,
+  navigationMenuPreferencesGateway: NavigationMenuPreferencesGateway
+): void => {
+  const navigationMenuStore = useNavigationMenuStore()
+  navigationMenuStore.expandGroup(title)
+  navigationMenuPreferencesGateway.save(navigationMenuStore.preferences)
+}

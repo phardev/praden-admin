@@ -35,15 +35,16 @@ div.flex.justify-between.items-center.py-3.px-3.space-x-3.bg-light.border-b
 </template>
 <script lang="ts" setup>
 import { useAssistancePanel } from '@adapters/primary/nuxt/composables/useAssistancePanel'
+import { useLogout } from '@adapters/primary/nuxt/composables/useLogout'
 import { usePermissions } from '@adapters/primary/nuxt/composables/usePermissions'
 import { PermissionResource } from '@core/entities/permissionResource'
-import type Keycloak from 'keycloak-js'
 
 const { hasPermission } = usePermissions()
 const canAccessAssistance = computed(() =>
   hasPermission(PermissionResource.ASSISTANCE)
 )
 const { isOpen, open } = useAssistancePanel()
+const { logout } = useLogout()
 
 const menu = {
   sections: [
@@ -78,13 +79,5 @@ const emit = defineEmits<{
 
 const openSidebar = () => {
   emit('open-sidebar')
-}
-
-const logout = () => {
-  const nuxtApp = useNuxtApp()
-  const $keycloak = nuxtApp.$keycloak as Keycloak
-  if ($keycloak) {
-    $keycloak.logout({ redirectUri: window.location.origin })
-  }
 }
 </script>
