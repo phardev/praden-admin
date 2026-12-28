@@ -12,7 +12,7 @@ div
       DashboardExplorerRow(
         :item="item"
         :index="index"
-        :share-label="$t('dashboard.explorer.shareOfParent', { share: item.share, name: level.parentName })"
+        :share-label="$t(shareOfParentKeyOf(level.parentName), { share: item.share, name: level.parentName })"
         :interactive="interactive"
         :accordion="accordion"
         :light="light"
@@ -26,6 +26,7 @@ import type {
   ExplorerItemVM,
   ExplorerLevelVM
 } from '@adapters/primary/view-models/dashboard/category-explorer/getCategoryExplorerVM'
+import { shareOfParentKeyOf } from '@adapters/primary/view-models/dashboard/category-explorer/shareOfParentKey'
 
 const SKELETON_COUNT = 5
 
