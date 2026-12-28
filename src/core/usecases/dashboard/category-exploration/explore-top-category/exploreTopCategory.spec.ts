@@ -21,10 +21,14 @@ describe('Explore top category', () => {
     statsStore.exploreUniverse(dermocosmeticSales.uuid)
     statsStore.setCategoryBreakdown(dermocosmeticSales.uuid, {
       status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
       categories: [solarSales, faceSales]
     })
     dashboardGateway = new InMemoryDashboardGateway()
-    dashboardGateway.feedWithCategorySales(faceSales.uuid, [skinSales])
+    dashboardGateway.feedWithCategoryQuantities(faceSales.uuid, {
+      soldQuantity: faceSales.count,
+      categories: [skinSales]
+    })
   })
 
   it('should explore the best selling category of the universe', async () => {
@@ -36,6 +40,7 @@ describe('Explore top category', () => {
     await whenExploreTopCategory()
     expect(statsStore.categoryBreakdowns[faceSales.uuid]).toStrictEqual({
       status: 'loaded',
+      soldQuantity: faceSales.count,
       categories: [skinSales]
     })
   })
@@ -49,6 +54,7 @@ describe('Explore top category', () => {
   it('should explore nothing in a universe without categories', async () => {
     statsStore.setCategoryBreakdown(dermocosmeticSales.uuid, {
       status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
       categories: []
     })
     await whenExploreTopCategory()

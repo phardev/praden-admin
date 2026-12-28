@@ -2,41 +2,43 @@
 DashboardCard(v-if="isMobile")
   .sales-breakdown__tabs(role="tablist")
     button.sales-breakdown__tab(
-      v-for="breakdown in breakdowns"
-      :key="breakdown.name"
+      v-for="tab in tabs"
+      :key="tab.name"
       type="button"
       role="tab"
-      :aria-selected="breakdown.name === selectedName"
-      :class="{ 'sales-breakdown__tab--selected': breakdown.name === selectedName }"
-      @click="select(breakdown.name)"
-    ) {{ breakdown.tab }}
-  div(role="tabpanel" :aria-label="selectedBreakdown.title")
+      :aria-selected="tab.name === selectedName"
+      :class="{ 'sales-breakdown__tab--selected': tab.name === selectedName }"
+      @click="select(tab.name)"
+    ) {{ tab.label }}
+  div(role="tabpanel" :aria-label="selectedTab.title")
+    DashboardCategoryDistribution(
+      v-if="selectedName === 'categories'"
+      :items="categoryDistribution"
+      :max-items="maxItems"
+    )
     DashboardDonut(
-      :key="selectedName"
-      :donut="selectedBreakdown.donut"
+      v-else
+      :donut="laboratoriesDonut"
       layout="stacked"
       :size="180"
       :lead-caption="$t('dashboard.leader')"
-      :max-items="isExpanded ? undefined : COLLAPSED_ITEMS"
+      :max-items="maxItems"
     )
     UButton.mt-2(
-      v-if="selectedBreakdown.donut.items.length > COLLAPSED_ITEMS"
+      v-if="selectedTab.itemCount > COLLAPSED_ITEMS"
       color="primary"
       variant="outline"
       size="lg"
       block
       :aria-expanded="isExpanded"
       @click="isExpanded = !isExpanded"
-    ) {{ isExpanded ? $t('dashboard.sections.breakdown.showLess') : $t('dashboard.sections.breakdown.showAll', { count: selectedBreakdown.donut.items.length }) }}
+    ) {{ isExpanded ? $t('dashboard.sections.breakdown.showLess') : $t('dashboard.sections.breakdown.showAll', { count: selectedTab.itemCount }) }}
 .sales-breakdown__cards(v-else)
-  DashboardCard(
-    v-for="(breakdown, index) in breakdowns"
-    :key="breakdown.name"
-    :title="breakdown.title"
-    :delay="60 + index * 80"
-  )
-    DashboardDonut.sales-breakdown__donut(
-      :donut="breakdown.donut"
+  DashboardCard(:title="$t('dashboard.categoriesDistribution')" :delay="60")
+    DashboardCategoryDistribution(:items="categoryDistribution")
+  DashboardCard(:title="$t('dashboard.laboratoriesDistribution')" :delay="140")
+    DashboardDonut(
+      :donut="laboratoriesDonut"
       :size="220"
       :lead-caption="$t('dashboard.leader')"
     )
@@ -44,9 +46,9 @@ DashboardCard(v-if="isMobile")
 
 <script lang="ts" setup>
 import { useIsMobile } from '@adapters/primary/nuxt/composables/useIsMobile'
+import { getCategoryDistributionVM } from '@adapters/primary/view-models/dashboard/category-distribution/getCategoryDistributionVM'
 import {
   DONUT_COLORS,
-  type DonutSlice,
   getDonutVM,
   groupSmallestSlices
 } from '@adapters/primary/view-models/dashboard/donut/getDonutVM'
@@ -62,6 +64,7 @@ const LABORATORY_COLORS = [...DONUT_COLORS, ...DONUT_COLORS.slice(0, 4)]
 
 const props = defineProps<{
   categories: ProductByCategory[]
+  soldQuantity: number
   laboratories: OrderByLaboratory[]
 }>()
 
@@ -70,48 +73,46 @@ const isMobile = useIsMobile()
 const selectedName = ref<BreakdownName>('categories')
 const isExpanded = ref(false)
 
-const donutOf = (slices: DonutSlice[], colors: string[]) => {
+const categoryDistribution = computed(() =>
+  getCategoryDistributionVM(props.categories, props.soldQuantity)
+)
+
+const laboratoriesDonut = computed(() => {
   const otherLabel = t('dashboard.others')
-  return getDonutVM(groupSmallestSlices(slices, otherLabel), {
-    colors,
-    otherLabel
-  })
-}
-
-const categoriesBreakdown = computed(() => ({
-  name: 'categories' as const,
-  tab: t('dashboard.sections.breakdown.categories'),
-  title: t('dashboard.categoriesDistribution'),
-  donut: donutOf(
-    props.categories.map(({ name, count }: ProductByCategory) => ({
-      label: name,
-      value: count
-    })),
-    DONUT_COLORS
-  )
-}))
-
-const laboratoriesBreakdown = computed(() => ({
-  name: 'laboratories' as const,
-  tab: t('dashboard.sections.breakdown.laboratories'),
-  title: t('dashboard.laboratoriesDistribution'),
-  donut: donutOf(
-    props.laboratories.map(({ laboratoryName, count }: OrderByLaboratory) => ({
+  const slices = props.laboratories.map(
+    ({ laboratoryName, count }: OrderByLaboratory) => ({
       label: laboratoryName,
       value: count
-    })),
-    LABORATORY_COLORS
+    })
   )
+  return getDonutVM(groupSmallestSlices(slices, otherLabel), {
+    colors: LABORATORY_COLORS,
+    otherLabel
+  })
+})
+
+const categoriesTab = computed(() => ({
+  name: 'categories' as const,
+  label: t('dashboard.sections.breakdown.categories'),
+  title: t('dashboard.categoriesDistribution'),
+  itemCount: categoryDistribution.value.length
 }))
 
-const breakdowns = computed(() => [
-  categoriesBreakdown.value,
-  laboratoriesBreakdown.value
-])
-const selectedBreakdown = computed(() =>
+const laboratoriesTab = computed(() => ({
+  name: 'laboratories' as const,
+  label: t('dashboard.sections.breakdown.laboratories'),
+  title: t('dashboard.laboratoriesDistribution'),
+  itemCount: laboratoriesDonut.value.items.length
+}))
+
+const tabs = computed(() => [categoriesTab.value, laboratoriesTab.value])
+const selectedTab = computed(() =>
   selectedName.value === 'categories'
-    ? categoriesBreakdown.value
-    : laboratoriesBreakdown.value
+    ? categoriesTab.value
+    : laboratoriesTab.value
+)
+const maxItems = computed(() =>
+  isExpanded.value ? undefined : COLLAPSED_ITEMS
 )
 
 const select = (name: BreakdownName) => {

@@ -32,7 +32,8 @@ describe('getCategoryExplorerVM', () => {
     beforeEach(() => {
       statsStore.setDashboard({
         ...emptyDashboard(),
-        productQuantitiesByCategory: [babySales, dermocosmeticSales]
+        productQuantitiesByCategory: [babySales, dermocosmeticSales],
+        soldQuantity: 375
       })
     })
 
@@ -43,7 +44,7 @@ describe('getCategoryExplorerVM', () => {
             uuid: dermocosmeticSales.uuid,
             name: dermocosmeticSales.name,
             count: '300',
-            share: '75,0\u00a0%',
+            share: '80,0\u00a0%',
             width: 100,
             isExplored: false
           },
@@ -51,7 +52,7 @@ describe('getCategoryExplorerVM', () => {
             uuid: babySales.uuid,
             name: babySales.name,
             count: '100',
-            share: '25,0\u00a0%',
+            share: '26,7\u00a0%',
             width: 33.3,
             isExplored: false
           }
@@ -71,7 +72,7 @@ describe('getCategoryExplorerVM', () => {
             uuid: faceSales.uuid,
             name: faceSales.name,
             count: '200',
-            share: '80,0\u00a0%',
+            share: '66,7\u00a0%',
             width: 100,
             isExplored: false
           },
@@ -79,7 +80,7 @@ describe('getCategoryExplorerVM', () => {
             uuid: solarSales.uuid,
             name: solarSales.name,
             count: '50',
-            share: '20,0\u00a0%',
+            share: '16,7\u00a0%',
             width: 25,
             isExplored: false
           }
@@ -92,6 +93,7 @@ describe('getCategoryExplorerVM', () => {
       statsStore.exploreCategory(faceSales.uuid)
       statsStore.setCategoryBreakdown(faceSales.uuid, {
         status: 'loaded',
+        soldQuantity: faceSales.count,
         categories: [skinSales]
       })
       expect(getCategoryExplorerVM().subCategories).toStrictEqual({
@@ -102,7 +104,7 @@ describe('getCategoryExplorerVM', () => {
             uuid: skinSales.uuid,
             name: skinSales.name,
             count: '80',
-            share: '100,0\u00a0%',
+            share: '40,0\u00a0%',
             width: 100,
             isExplored: false
           }
@@ -110,10 +112,20 @@ describe('getCategoryExplorerVM', () => {
       })
     })
 
+    it('should have empty shares when nothing was sold', () => {
+      statsStore.setDashboard({
+        ...emptyDashboard(),
+        productQuantitiesByCategory: [{ ...babySales, count: 0 }],
+        soldQuantity: 0
+      })
+      expect(getCategoryExplorerVM().universes[0].share).toBe('0,0\u00a0%')
+    })
+
     it('should be empty when the universe has no categories', () => {
       statsStore.exploreUniverse(babySales.uuid)
       statsStore.setCategoryBreakdown(babySales.uuid, {
         status: 'loaded',
+        soldQuantity: babySales.count,
         categories: []
       })
       expect(getCategoryExplorerVM().categories).toStrictEqual({
@@ -141,6 +153,7 @@ describe('getCategoryExplorerVM', () => {
     statsStore.exploreUniverse(dermocosmeticSales.uuid)
     statsStore.setCategoryBreakdown(dermocosmeticSales.uuid, {
       status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
       categories: [solarSales, faceSales]
     })
   }

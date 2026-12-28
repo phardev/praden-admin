@@ -80,6 +80,7 @@
       )
         DashboardSalesBreakdown(
           :categories="dashboard.productQuantitiesByCategory"
+          :sold-quantity="dashboard.soldQuantity"
           :laboratories="dashboard.ordersByLaboratory"
         )
 

@@ -11,13 +11,15 @@ const fetchBreakdown = async (
   dashboardGateway: DashboardGateway
 ): Promise<CategoryBreakdown> => {
   try {
-    const categoryQuantities = await dashboardGateway.getCategoryQuantities({
-      ...filters,
-      categoryUuid
-    })
+    const { soldQuantity, categories } =
+      await dashboardGateway.getCategoryQuantities({
+        ...filters,
+        categoryUuid
+      })
     return {
       status: 'loaded',
-      categories: categoryQuantities.filter(
+      soldQuantity,
+      categories: categories.filter(
         ({ parentUuid }) => parentUuid === categoryUuid
       )
     }

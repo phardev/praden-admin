@@ -5,6 +5,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
       ol
         li {{ rootName ?? $t('dashboard.explorer.allUniverses') }}
         li(v-for="name in exploredNames" :key="name") {{ name }}
+  p.category-explorer__note(v-if="explorer.universes.length > 0") {{ $t('dashboard.overlappingUniverses') }}
   p.category-explorer__empty(v-if="explorer.universes.length === 0") {{ $t('dashboard.noData') }}
   ul.category-explorer__accordion(v-else-if="isMobile")
     li(v-for="(universe, index) in explorer.universes" :key="universe.uuid")
@@ -266,6 +267,12 @@ watch(isRevealed, (revealed) => revealed && exploreFirstUniverse(), {
   margin: 4px 0 8px 10px;
   padding-left: 8px;
   border-left: 2px solid #f9d1f0;
+}
+
+.category-explorer__note {
+  margin-bottom: 14px;
+  color: #7a6470;
+  font-size: 13px;
 }
 
 .category-explorer__empty {
