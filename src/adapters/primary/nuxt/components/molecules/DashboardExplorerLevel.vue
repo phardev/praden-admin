@@ -12,6 +12,7 @@ div
       DashboardExplorerRow(
         :item="item"
         :index="index"
+        :share-label="$t('dashboard.explorer.shareOfParent', { share: item.share, name: level.parentName })"
         :interactive="interactive"
         :accordion="accordion"
         :light="light"

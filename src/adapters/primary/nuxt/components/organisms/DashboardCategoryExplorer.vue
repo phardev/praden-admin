@@ -14,7 +14,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
         :index="index"
         interactive
         accordion
-        show-share
+        :share-label="universeShareOf(universe)"
         @click="toggleUniverse(universe)"
       )
       DashboardExplorerLevel.category-explorer__nested(
@@ -44,7 +44,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
           )
             span.category-explorer__universe-name
               | {{ universe.name }}
-              small {{ $t('dashboard.explorer.share', { share: universe.share }) }}
+              small {{ universeShareOf(universe) }}
             span.category-explorer__universe-count {{ universe.count }}
     div
       h4.category-explorer__caption {{ categoriesCaption }}
@@ -101,6 +101,11 @@ const exploredNames = computed(() =>
     item ? [item.name] : []
   )
 )
+
+const universeShareOf = ({ share }: ExplorerItemVM): string =>
+  props.rootName
+    ? t('dashboard.explorer.shareOfParent', { share, name: props.rootName })
+    : t('dashboard.explorer.share', { share })
 
 const captionOf = (name: string | undefined, isSubLevel: boolean): string => {
   const level = isSubLevel ? 'subCategories' : 'categories'
