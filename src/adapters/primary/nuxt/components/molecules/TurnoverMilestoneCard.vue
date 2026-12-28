@@ -1,5 +1,5 @@
 <template lang="pug">
-.turnover-milestone(:key="replayCount")
+.turnover-milestone
   template(v-if="isRevealed")
     .turnover-milestone__ring
     .turnover-milestone__halo
@@ -9,14 +9,6 @@
     :previous-year="previousYear"
     highlighted
   )
-    template(#corner)
-      button.turnover-milestone__replay(
-        v-if="canReplay"
-        type="button"
-        :aria-label="$t('dashboard.replayAnimation')"
-        @click="replay"
-      )
-        UIcon(name="i-heroicons-arrow-path")
     template(#amount="{ amount }")
       span.turnover-milestone__amount(aria-hidden="true")
         span.turnover-milestone__value(:class="{ 'turnover-milestone__value--celebrated': isRevealed }") {{ amount }}
@@ -44,7 +36,6 @@
 </template>
 
 <script lang="ts" setup>
-import { prefersReducedMotion } from '@adapters/primary/nuxt/composables/prefersReducedMotion'
 import { useIsRevealed } from '@adapters/primary/nuxt/composables/useRevealOnScroll'
 import type { KpiVM } from '@adapters/primary/view-models/dashboard/dashboard-kpis/getDashboardKpisVM'
 
@@ -64,12 +55,6 @@ defineProps<{
 }>()
 
 const isRevealed = useIsRevealed()
-const canReplay = !prefersReducedMotion()
-const replayCount = ref(0)
-
-const replay = () => {
-  replayCount.value += 1
-}
 
 const sparkAngle = (index: number): number =>
   (index * 360) / SPARK_COUNT +
@@ -113,25 +98,6 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
 
 .turnover-milestone .turnover-milestone__card:hover {
   transform: none;
-}
-
-.turnover-milestone__replay {
-  position: absolute;
-  z-index: 1;
-  top: 8px;
-  right: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  color: #85707b;
-}
-
-.turnover-milestone__replay:hover {
-  background: #fcf3fa;
-  color: #b6207a;
 }
 
 .turnover-milestone__amount {
