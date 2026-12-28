@@ -4,8 +4,9 @@ div.flex.min-h-screen
     :is-opened="sidebarDialog.isOpened()"
     @close="sidebarDialog.close()"
   )
-  div.flex-1
-    ft-header.no-printme(@open-sidebar="sidebarDialog.open()")
+  div.flex-1(class="max-md:min-w-0")
+    mobile-header.no-printme(@open-menu="sidebarDialog.open()")
+    ft-header.no-printme
     main
       NuxtErrorBoundary(@error="getError")
         template(#error="{ clearError }")

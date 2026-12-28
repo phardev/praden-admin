@@ -20,6 +20,7 @@ export interface GetNavigationMenuVM {
   title: string
   isCollapsed: boolean
   activeGroup: string | undefined
+  activeLinkName: string | undefined
   sections: Array<NavigationMenuSectionVM>
 }
 
@@ -67,6 +68,7 @@ export const getNavigationMenuVM = (path: string): GetNavigationMenuVM => {
     activeGroup: sections.find((section) =>
       section.links.some((link) => link === activeLink)
     )?.title,
+    activeLinkName: activeLink?.name,
     sections: sections.map((section) => ({
       title: section.title,
       isExpanded: preferences.expandedGroups.includes(section.title),
