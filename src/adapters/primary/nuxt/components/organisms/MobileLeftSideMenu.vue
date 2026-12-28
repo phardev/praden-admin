@@ -27,7 +27,11 @@ TransitionRoot(as="template" :show="isOpened")
     )
       DialogPanel.drawer
         div.drawer__head
-          navigation-menu-brand.flex-1(:title="menu.title" @click="close")
+          navigation-menu-brand.flex-1(
+            :logo="menu.logo"
+            :title="menu.title"
+            @click="close"
+          )
           button.drawer__close(
             type="button"
             :aria-label="$t('navigationMenu.close')"

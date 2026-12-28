@@ -1,17 +1,22 @@
 <template lang="pug">
-nuxt-link.brand(to="/" :aria-label="title")
-  span.brand__logo(aria-hidden="true")
-    span.brand__logo-top Pharma
-    span.brand__logo-bottom BEST
+nuxt-link.brand(
+  to="/"
+  :class="{ 'brand--compact': isCompact }"
+  :aria-label="title"
+)
+  img.brand__logo(:src="logo" alt="")
   span.brand__text(v-if="!isCompact")
     span.brand__title {{ title }}
     span.brand__subtitle {{ $t('navigationMenu.backOffice') }}
 </template>
 
 <script lang="ts" setup>
-withDefaults(defineProps<{ title: string; isCompact?: boolean }>(), {
-  isCompact: false
-})
+withDefaults(
+  defineProps<{ logo: string; title: string; isCompact?: boolean }>(),
+  {
+    isCompact: false
+  }
+)
 </script>
 
 <style scoped>
@@ -28,28 +33,14 @@ withDefaults(defineProps<{ title: string; isCompact?: boolean }>(), {
   outline-offset: 2px;
 }
 
-.brand__logo {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
+.brand--compact {
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #e2007a, theme('colors.customPrimary.700'));
-  box-shadow: 0 8px 18px -10px rgb(182 32 122 / 80%);
-  color: #fff;
-  line-height: 1;
 }
 
-.brand__logo-top {
-  font-size: 7px;
-}
-
-.brand__logo-bottom {
-  font-size: 11px;
-  font-weight: 800;
+.brand__logo {
+  flex: none;
+  width: 48px;
+  height: auto;
 }
 
 .brand__text {
