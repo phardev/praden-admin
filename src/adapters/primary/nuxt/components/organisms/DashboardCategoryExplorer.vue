@@ -72,6 +72,7 @@ import {
   type ExplorerItemVM,
   getCategoryExplorerVM
 } from '@adapters/primary/view-models/dashboard/category-explorer/getCategoryExplorerVM'
+import { shareOfParentKeyOf } from '@adapters/primary/view-models/dashboard/category-explorer/shareOfParentKey'
 import type { DashboardParams } from '@core/gateways/dashboardGateway'
 import { exploreCategory } from '@core/usecases/dashboard/category-exploration/explore-category/exploreCategory'
 import { exploreTopCategory } from '@core/usecases/dashboard/category-exploration/explore-top-category/exploreTopCategory'
@@ -104,7 +105,7 @@ const exploredNames = computed(() =>
 
 const universeShareOf = ({ share }: ExplorerItemVM): string =>
   props.rootName
-    ? t('dashboard.explorer.shareOfParent', { share, name: props.rootName })
+    ? t(shareOfParentKeyOf(props.rootName), { share, name: props.rootName })
     : t('dashboard.explorer.share', { share })
 
 const captionOf = (name: string | undefined, isSubLevel: boolean): string => {
