@@ -1,0 +1,148 @@
+.product-ranking__scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.product-ranking__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.product-ranking__table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgb(59 10 42 / 8%);
+  color: #7a6470;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.product-ranking__table th.text-right {
+  text-align: right;
+}
+
+.product-ranking__table td {
+  padding: 12px;
+  border-bottom: 1px solid rgb(59 10 42 / 6%);
+  color: #3b0a2a;
+  font-size: 14px;
+  line-height: 20px;
+  vertical-align: middle;
+}
+
+.product-ranking__table tbody tr {
+  transition: background 0.2s;
+}
+
+.product-ranking__table tbody tr:hover {
+  background: #fdf5f9;
+}
+
+.product-ranking__rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #fcf3fa;
+  color: #b6207a;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.product-ranking__table .product-ranking__ean {
+  color: #7a6470;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-ranking__table .product-ranking__laboratory {
+  color: #6f5a66;
+  font-size: 13px;
+}
+
+.product-ranking__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 320px;
+}
+
+.product-ranking__badge {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fcf3fa;
+  color: #a01d6c;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.product-ranking__total {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.product-ranking__total-bar {
+  width: 84px;
+}
+
+.product-ranking__empty {
+  color: #7a6470;
+  font-size: 13px;
+}
+
+.product-ranking__item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.product-ranking__item + .product-ranking__item {
+  border-top: 1px solid rgb(59 10 42 / 6%);
+}
+
+.product-ranking__name {
+  color: #3b0a2a;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.product-ranking__details {
+  margin: 3px 0 4px;
+  color: #7a6470;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+}
+
+.product-ranking__count {
+  color: #3b0a2a;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.product-ranking__count small {
+  display: block;
+  color: #7a6470;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.product-ranking__bar {
+  grid-column: 2 / -1;
+}

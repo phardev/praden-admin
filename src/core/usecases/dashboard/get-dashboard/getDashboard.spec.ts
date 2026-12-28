@@ -326,6 +326,18 @@ describe('GetDashboard', () => {
     expect(dashboardGateway.receivedTimezone).toStrictEqual('Europe/Paris')
   })
 
+  it('should leave the categories explored in the previous dashboard', async () => {
+    statsStore.exploreUniverse('universe-uuid')
+    await whenGetDashboardData()
+    expect(statsStore.exploredUniverseUuid).toBe(undefined)
+  })
+
+  it('should forget the category breakdowns of the previous dashboard', async () => {
+    statsStore.setCategoryBreakdown('universe-uuid', { status: 'failed' })
+    await whenGetDashboardData()
+    expect(statsStore.categoryBreakdowns).toStrictEqual({})
+  })
+
   const whenGetDashboardData = async () => {
     await getDashboard(params, dashboardGateway)
   }

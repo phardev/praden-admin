@@ -1,26 +1,32 @@
 <template lang="pug">
-.turnover-milestone
-  .turnover-milestone__ring
-  .turnover-milestone__halo
-  .turnover-milestone__wave.rounded-lg
-  UCard.turnover-milestone__card
-    template(#header)
-      .text-center
-        h3.text-lg.font-medium {{ title }}
-    template(#default)
-      .text-center
-        .relative.inline-block
-          p.turnover-milestone__value.inline-block.font-bold.tabular-nums.whitespace-nowrap(class="text-[28px] leading-8") {{ formatCurrency(displayedValue) }}
+.turnover-milestone(:key="replayCount")
+  template(v-if="isRevealed")
+    .turnover-milestone__ring
+    .turnover-milestone__halo
+    .turnover-milestone__wave
+  DashboardKpiCard.turnover-milestone__card(
+    :kpi="kpi"
+    :previous-year="previousYear"
+    highlighted
+  )
+    template(#corner)
+      button.turnover-milestone__replay(
+        v-if="canReplay"
+        type="button"
+        :aria-label="$t('dashboard.replayAnimation')"
+        @click="replay"
+      )
+        UIcon(name="i-heroicons-arrow-path")
+    template(#amount="{ amount }")
+      span.turnover-milestone__amount(aria-hidden="true")
+        span.turnover-milestone__value(:class="{ 'turnover-milestone__value--celebrated': isRevealed }") {{ amount }}
+        template(v-if="isRevealed")
           span.turnover-milestone__spark(
             v-for="spark in sparks"
             :key="spark.index"
             :style="spark.style"
           )
-        p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
-          | {{ previousYear }}:&nbsp;
-          span.font-medium {{ previousYearValue }}
-      p.text-sm.text-gray-500.text-center.mt-2 {{ description }}
-  svg.turnover-milestone__trace(aria-hidden="true")
+  svg.turnover-milestone__trace(v-if="isRevealed" aria-hidden="true")
     defs
       linearGradient#turnover-milestone-trace-gradient(x1="0" y1="0" x2="1" y2="1")
         stop(offset="0%" stop-color="#e450b5")
@@ -29,7 +35,7 @@
     rect(
       width="100%"
       height="100%"
-      rx="8"
+      rx="14"
       pathLength="1"
       fill="none"
       stroke="url(#turnover-milestone-trace-gradient)"
@@ -38,10 +44,10 @@
 </template>
 
 <script lang="ts" setup>
-import { formatCurrency } from '@utils/formatters'
-import { useCountUp } from '../../composables/useCountUp'
+import { prefersReducedMotion } from '@adapters/primary/nuxt/composables/prefersReducedMotion'
+import { useIsRevealed } from '@adapters/primary/nuxt/composables/useRevealOnScroll'
+import type { KpiVM } from '@adapters/primary/view-models/dashboard/dashboard-kpis/getDashboardKpisVM'
 
-const COUNT_UP_DURATION_MS = 1800
 const SPARK_COUNT = 28
 const SPARK_COLORS = ['#e450b5', '#ffcf6b', '#f5ace2', '#b6207a']
 const SPARK_MIN_DISTANCE_PX = 54
@@ -52,15 +58,18 @@ const SPARK_BASE_DELAY_S = 1.8
 const SPARK_DELAY_STEP_S = 0.04
 const SPARK_DELAY_GROUPS = 3
 
-const props = defineProps<{
-  title: string
-  value: number
-  previousYearValue: string
-  description: string
+defineProps<{
+  kpi: KpiVM
   previousYear: string
 }>()
 
-const displayedValue = useCountUp(() => props.value, COUNT_UP_DURATION_MS)
+const isRevealed = useIsRevealed()
+const canReplay = !prefersReducedMotion()
+const replayCount = ref(0)
+
+const replay = () => {
+  replayCount.value += 1
+}
 
 const sparkAngle = (index: number): number =>
   (index * 360) / SPARK_COUNT +
@@ -93,13 +102,41 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
 
 .turnover-milestone {
   position: relative;
+  height: 100%;
   isolation: isolate;
 }
 
 .turnover-milestone__card {
   position: relative;
   z-index: 10;
-  background-color: white;
+}
+
+.turnover-milestone .turnover-milestone__card:hover {
+  transform: none;
+}
+
+.turnover-milestone__replay {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: #85707b;
+}
+
+.turnover-milestone__replay:hover {
+  background: #fcf3fa;
+  color: #b6207a;
+}
+
+.turnover-milestone__amount {
+  position: relative;
+  display: inline-block;
 }
 
 .turnover-milestone__ring,
@@ -120,7 +157,7 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
 
 .turnover-milestone__ring {
   inset: -2px;
-  border-radius: 10px;
+  border-radius: 16px;
   animation:
     turnover-milestone-ring-appear 0.5s ease-out 1.85s forwards,
     turnover-milestone-spin 7s linear infinite;
@@ -128,7 +165,7 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
 
 .turnover-milestone__halo {
   inset: 4px;
-  border-radius: 10px;
+  border-radius: 16px;
   filter: blur(18px);
   animation:
     turnover-milestone-halo-appear 1.2s ease-out 1.85s forwards,
@@ -139,6 +176,7 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
   position: absolute;
   inset: 0;
   z-index: 0;
+  border-radius: 14px;
   opacity: 0;
   pointer-events: none;
   box-shadow: 0 0 0 2px theme('colors.customPrimary.500 / 60%');
@@ -164,6 +202,11 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
 }
 
 .turnover-milestone__value {
+  display: inline-block;
+  font-size: clamp(14px, 11cqi, 34px);
+}
+
+.turnover-milestone__value--celebrated {
   animation: turnover-milestone-value-pop 0.75s cubic-bezier(0.3, 1.6, 0.5, 1)
     1.8s forwards;
 }
@@ -279,7 +322,7 @@ const sparks = Array.from({ length: SPARK_COUNT }, (_, index) => ({
     opacity: 0.3;
   }
 
-  .turnover-milestone__value {
+  .turnover-milestone__value--celebrated {
     animation: none;
     color: theme('colors.customPrimary.700');
   }

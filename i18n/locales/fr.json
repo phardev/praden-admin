@@ -436,9 +436,7 @@
   "dashboard": {
     "title": "Tableau de bord",
     "filenamePrefix": "produits-plus-vendus",
-    "selectDateRange": "Sélectionner une période",
-    "productLimit": "Nombre de produits",
-    "promotionOnly": "Produits en promotion uniquement",
+    "promotionOnly": "En promotion uniquement",
     "refresh": "Actualiser",
     "totalSales": "Ventes totales",
     "orders": "commandes",
@@ -449,8 +447,7 @@
     "turnoverByTaxRate": {
       "title": "CA TTC par taux de TVA",
       "productLabel": "Produit {rate}%",
-      "deliveryLabel": "Livraison {rate}%",
-      "tooltip": "CA TTC (€)"
+      "deliveryLabel": "Livraison {rate}%"
     },
     "canceledTurnover": "Chiffre d'affaires annulé",
     "canceledRevenue": "de revenus annulés",
@@ -468,9 +465,12 @@
     "productStockDistribution": "Répartition des produits par stock disponible",
     "evolution": {
       "title": "Évolution par rapport à l'année précédente",
-      "salesLabel": "Ventes",
       "turnoverLabel": "CA",
-      "ordersLabel": "Commandes"
+      "ordersLabel": "Commandes",
+      "subtitle": "Chiffre d'affaires et nombre de commandes, mois par mois",
+      "ordersShortLabel": "Cmd",
+      "total": "Total",
+      "notAvailable": "--"
     },
     "topProducts": {
       "title": "Produits les plus vendus",
@@ -479,10 +479,13 @@
       "categories": "Catégories",
       "laboratory": "Laboratoire",
       "orderCount": "Nombre de boites vendues",
-      "downloadCsv": "Télécharger CSV"
+      "downloadCsv": "Télécharger CSV",
+      "noProducts": "Aucun produit vendu sur cette sélection",
+      "boxes": "boîtes",
+      "rank": "Rang"
     },
     "userStatistics": {
-      "title": "Statistiques Utilisateurs",
+      "title": "Statistiques utilisateurs",
       "totalCustomers": "Clients inscrits",
       "customersWithOrders": "Clients avec commande",
       "newsletterSubscribers": "Abonnés newsletter",
@@ -514,7 +517,95 @@
         "ean13": "EAN13",
         "unitPriceWithTax": "Prix unitaire TTC",
         "carts": "Paniers"
+      },
+      "withTax": "{price} TTC",
+      "cartsUnit": "paniers"
+    },
+    "breadcrumb": "Statistiques",
+    "subtitle": "Ventes {year}, comparées à {previousYear}",
+    "accessDenied": {
+      "title": "Accès refusé",
+      "message": "Vous n'avez pas l'autorisation d'accéder au tableau de bord."
+    },
+    "notApplicable": "N/A",
+    "noData": "Aucune donnée sur cette sélection",
+    "comparison": "{year} : {value}",
+    "replayAnimation": "Rejouer l'animation",
+    "others": "Autres",
+    "leader": "En tête",
+    "inEuros": "En euros",
+    "salesCount": "Nombre de ventes",
+    "filters": {
+      "title": "Filtres",
+      "close": "Fermer les filtres",
+      "category": "Catégorie",
+      "allCategories": "Toutes les catégories",
+      "laboratory": "Laboratoire",
+      "allLaboratories": "Tous les laboratoires",
+      "period": "Période",
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "clearStartDate": "Effacer la date de début",
+      "clearEndDate": "Effacer la date de fin",
+      "productLimit": "Nb produits",
+      "chips": {
+        "option": "{name}",
+        "period": "Du {start} au {end}",
+        "periodFrom": "Depuis le {start}",
+        "periodUntil": "Jusqu'au {end}",
+        "productLimit": "{count} produits"
       }
+    },
+    "sections": {
+      "sales": {
+        "title": "Ventes et chiffre d'affaires",
+        "subtitle": "Mois par mois, {year} face à {previousYear}"
+      },
+      "breakdown": {
+        "title": "Répartition des ventes",
+        "subtitle": "Par catégorie et par laboratoire",
+        "categories": "Catégories",
+        "laboratories": "Laboratoires",
+        "showAll": "Voir les {count} lignes",
+        "showLess": "Voir moins"
+      },
+      "explorer": {
+        "title": "Analyse par univers, catégorie et sous-catégorie",
+        "subtitle": "Quantités vendues (boîtes)"
+      },
+      "logistics": {
+        "title": "Livraison, stock et taxes",
+        "subtitle": "Modes de livraison, frais, stock, TVA et annulations"
+      },
+      "users": {
+        "subtitle": "Clients et newsletter"
+      },
+      "products": {
+        "title": "Produits",
+        "subtitle": "Les plus abandonnés et les plus vendus"
+      }
+    },
+    "explorer": {
+      "title": "Explorer les ventes",
+      "hint": "Choisissez un univers, puis une catégorie",
+      "breadcrumb": "Niveau affiché",
+      "allUniverses": "Tous les univers",
+      "universes": "Univers",
+      "categoriesOf": "Catégories — {name}",
+      "subCategoriesOf": "Sous-catégories — {name}",
+      "categories": "Catégories",
+      "subCategories": "Sous-catégories",
+      "share": "{share} des quantités",
+      "noCategories": "Pas de niveau inférieur pour « {name} ».",
+      "chooseUniverse": "Choisissez un univers.",
+      "chooseCategory": "Choisissez une catégorie.",
+      "failed": "Le détail de « {name} » n'a pas pu être chargé.",
+      "retry": "Réessayer",
+      "loading": "Chargement du détail"
+    },
+    "stock": {
+      "inStock": "En stock",
+      "outOfStock": "Rupture de stock"
     }
   },
   "preparations": {

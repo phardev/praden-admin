@@ -1,12 +1,20 @@
-import { type Dashboard, emptyCartStatistics } from '@core/entities/dashboard'
+import {
+  type Dashboard,
+  emptyCartStatistics,
+  ProductByCategory
+} from '@core/entities/dashboard'
 import type {
   DashboardGateway,
   DashboardParams
 } from '@core/gateways/dashboardGateway'
+import type { UUID } from '@core/types/types'
 
 export class InMemoryDashboardGateway implements DashboardGateway {
   private mockData: Dashboard
   public receivedTimezone?: string
+  receivedParams: DashboardParams[] = []
+  private categorySales: Record<UUID, ProductByCategory[]> = {}
+  private error: Error | undefined
 
   constructor() {
     this.mockData = {
@@ -53,6 +61,8 @@ export class InMemoryDashboardGateway implements DashboardGateway {
 
   async getDashboardData(params: DashboardParams): Promise<Dashboard> {
     this.receivedTimezone = params.timezone
+    this.receivedParams.push(params)
+    if (this.error) throw this.error
     let filteredTopProducts = this.mockData.topProducts
 
     if (params.laboratoryUuid) {
@@ -111,12 +121,25 @@ export class InMemoryDashboardGateway implements DashboardGateway {
       topProducts: filteredTopProducts,
       ordersByDeliveryMethod: this.mockData.ordersByDeliveryMethod,
       ordersByLaboratory: this.mockData.ordersByLaboratory,
-      productQuantitiesByCategory: this.mockData.productQuantitiesByCategory,
+      productQuantitiesByCategory: this.categorySalesFor(params),
       productStockStats: this.mockData.productStockStats,
       userStatistics: this.mockData.userStatistics,
       revenueByTaxRate: this.mockData.revenueByTaxRate,
       cartStatistics: this.mockData.cartStatistics
     }
+  }
+
+  private categorySalesFor({ categoryUuid }: DashboardParams) {
+    const categorySales = categoryUuid && this.categorySales[categoryUuid]
+    return categorySales || this.mockData.productQuantitiesByCategory
+  }
+
+  feedWithCategorySales(categoryUuid: UUID, sales: ProductByCategory[]) {
+    this.categorySales[categoryUuid] = sales
+  }
+
+  failWith(error: Error) {
+    this.error = error
   }
 
   feedWith(mockData: Dashboard) {
