@@ -1,25 +1,25 @@
 <template lang="pug">
-.dashboard-logistics
+.dashboard-logistics(:class="{ 'dashboard-logistics--without-delivery': !showDelivery }")
   .dashboard-logistics__donuts
-    DashboardCard.dashboard-logistics__delivery(
+    DashboardCard.dashboard-logistics__wide-donut(
       v-if="showDelivery"
       :title="$t('dashboard.deliveryMethodsDistribution')"
       :delay="60"
     )
-      DashboardDonut(:donut="deliveryDonut" :layout="isMobile ? 'stacked' : 'side'" :size="donutSize")
-    DashboardCard.dashboard-logistics__small(
+      DashboardDonut(:donut="deliveryDonut" layout="stacked" :size="donutSize")
+    DashboardCard(
       v-if="showStock"
       :title="$t('dashboard.productStockDistribution')"
       :delay="60"
     )
       DashboardDonut(:donut="stockDonut" layout="stacked" :size="donutSize")
-    DashboardCard.dashboard-logistics__small(
-      :class="{ 'dashboard-logistics__small--wide': !showStock }"
+    DashboardCard(
+      :class="{ 'dashboard-logistics__wide-donut': !showStock }"
       :title="$t('dashboard.turnoverByTaxRate.title')"
       :delay="140"
     )
       DashboardDonut(:donut="taxRateDonut" layout="stacked" :size="donutSize")
-  DashboardMonthlyChart.dashboard-logistics__delivery(
+  DashboardMonthlyChart(
     v-if="showDelivery"
     :title="$t('dashboard.monthlyDeliveryPrice')"
     :subtitle="$t('dashboard.inEuros')"
@@ -30,8 +30,7 @@
     :years="years"
     :delay="140"
   )
-  DashboardMonthlyChart.dashboard-logistics__canceled(
-    :class="{ 'dashboard-logistics__small--wide': !showStock }"
+  DashboardMonthlyChart(
     :title="$t('dashboard.monthlyCanceledTurnover')"
     :subtitle="$t('dashboard.inEuros')"
     kind="area"
@@ -47,23 +46,22 @@
 import { useIsMobile } from '@adapters/primary/nuxt/composables/useIsMobile'
 import type { ComparedYears } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
 import { getDonutVM } from '@adapters/primary/view-models/dashboard/donut/getDonutVM'
+import { taxRateColorOf } from '@adapters/primary/view-models/dashboard/donut/taxRateColor'
 import type {
   DashboardVM,
   RevenueByTaxRateVM
 } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import { monthlyValuesOf } from '@adapters/primary/view-models/dashboard/monthly-chart/getMonthlyChartVM'
 import type { OrderByDeliveryMethod } from '@core/entities/dashboard'
+import { useMediaQuery } from '@vueuse/core'
+
+const NARROW_DESKTOP_QUERY = '(min-width: 1100px) and (max-width: 1279px)'
+const MOBILE_DONUT_SIZE = 150
+const COMPACT_DONUT_SIZE = 136
+const DEFAULT_DONUT_SIZE = 168
 
 const DELIVERY_COLORS = ['#cd1d8d', '#ecadd4', '#7c3aed', '#f59e0b']
 const STOCK_COLORS = ['#0ea5a4', '#e5484d']
-const TAX_RATE_COLORS = [
-  '#94a3b8',
-  '#0ea5a4',
-  '#7c3aed',
-  '#f59e0b',
-  '#cd1d8d',
-  '#3b82f6'
-]
 
 const props = defineProps<{
   dashboard: DashboardVM
@@ -74,7 +72,16 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
-const donutSize = computed(() => (isMobile.value ? 150 : 168))
+const isNarrowDesktop = useMediaQuery(NARROW_DESKTOP_QUERY)
+const isOnlyDeliveryHidden = computed(
+  () => props.showStock && !props.showDelivery
+)
+const donutSize = computed(() => {
+  if (isMobile.value) return MOBILE_DONUT_SIZE
+  return isNarrowDesktop.value && isOnlyDeliveryHidden.value
+    ? COMPACT_DONUT_SIZE
+    : DEFAULT_DONUT_SIZE
+})
 
 const deliveryDonut = computed(() =>
   getDonutVM(
@@ -118,7 +125,7 @@ const taxRateDonut = computed(() =>
       label: taxRateLabelOf(revenue),
       value: revenue.revenueTTC
     })),
-    { colors: TAX_RATE_COLORS }
+    { colors: props.dashboard.revenueByTaxRate.map(taxRateColorOf) }
   )
 )
 </script>
@@ -126,39 +133,33 @@ const taxRateDonut = computed(() =>
 <style scoped>
 .dashboard-logistics {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
 .dashboard-logistics__donuts {
-  display: contents;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-column: 1 / -1;
+  gap: 16px;
 }
 
-.dashboard-logistics__delivery {
-  grid-column: span 3;
+.dashboard-logistics--without-delivery .dashboard-logistics__donuts {
+  grid-column: auto;
 }
 
-.dashboard-logistics__small,
-.dashboard-logistics__canceled {
-  grid-column: span 2;
-  order: 1;
-}
-
-.dashboard-logistics__small--wide {
-  grid-column: span 3;
-}
-
-@media (max-width: 1100px) {
-  .dashboard-logistics__delivery,
-  .dashboard-logistics__canceled {
-    grid-column: 1 / -1;
+@media (max-width: 1099px) {
+  .dashboard-logistics {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .dashboard-logistics__small {
-    grid-column: span 3;
+  .dashboard-logistics__donuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
   }
 
-  .dashboard-logistics__small--wide {
+  .dashboard-logistics__wide-donut {
     grid-column: 1 / -1;
   }
 }
@@ -183,7 +184,6 @@ const taxRateDonut = computed(() =>
 
   .dashboard-logistics__donuts > * {
     flex: 0 0 86%;
-    order: 0;
     scroll-snap-align: start;
   }
 
