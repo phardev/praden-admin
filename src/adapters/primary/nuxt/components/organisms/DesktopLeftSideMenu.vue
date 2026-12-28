@@ -4,7 +4,11 @@ aside.side-menu.hidden(
   :class="{ 'side-menu--collapsed': menu.isCollapsed }"
 )
   div.side-menu__brand
-    navigation-menu-brand(:title="menu.title" :is-compact="menu.isCollapsed")
+    navigation-menu-brand(
+      :logo="menu.logo"
+      :title="menu.title"
+      :is-compact="menu.isCollapsed"
+    )
   navigation-menu.side-menu__entries(
     :sections="menu.sections"
     :is-compact="menu.isCollapsed"
@@ -91,6 +95,10 @@ const expand = () => {
   overflow: hidden;
   border-bottom: 1px solid rgb(59 10 42 / 7%);
   white-space: nowrap;
+}
+
+.side-menu--collapsed .side-menu__brand {
+  padding-inline: 0;
 }
 
 .side-menu__entries {
