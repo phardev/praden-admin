@@ -11,4 +11,5 @@ export const getDashboard = async (
   const dashboard = await dashboardGateway.getDashboardData(params)
   const statsStore = useStatsStore()
   statsStore.setDashboard(dashboard)
+  statsStore.resetCategoryExploration()
 }

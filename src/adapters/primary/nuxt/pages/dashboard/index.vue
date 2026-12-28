@@ -1,708 +1,287 @@
 <template lang="pug">
-div(v-if="permissions.canAccessDashboard")
-  .dashboard-container.p-4.mx-auto
-    .flex.flex-col.justify-between.items-start.gap-4.mb-4(class="md:flex-row md:items-center")
-      h2.text-xl.font-bold.text-primary-700 {{ $t('dashboard.title') }}
-      UButton.ml-auto(class="md:hidden" color="gray" variant="ghost" icon="i-heroicons-adjustments-horizontal" @click="toggleFilters")
-        | {{ showFilters ? $t('common.hideFilters') : $t('common.showFilters') }}
-
-    UCard.mb-6.shadow-sm.bg-gray-50(v-show="showFilters || isLargeScreen")
-      .p-3
-        UForm
-          .grid.grid-cols-1.gap-3(class="md:grid-cols-2 lg:grid-cols-4")
-          UFormGroup(label="Catégorie" name="category")
-            FtAutocomplete(
-              v-model="category"
-              :options="categoriesVM.items"
-              option-attribute="name"
-              value-key="uuid"
-              :search="categorySearch"
-              placeholder="Toutes les catégories"
-              class="w-full"
-              @clear="clearCategory"
-            )
-          UFormGroup(label="Laboratoire" name="laboratory")
-            FtAutocomplete(
-              v-model="laboratory"
-              :options="laboratoriesVM.items"
-              option-attribute="name"
-              value-key="uuid"
-              :search="laboratorySearch"
-              placeholder="Tous les laboratoires"
-              class="w-full"
-              @clear="clearLaboratory"
-            )
-
-          .col-span-1(class="md:col-span-2")
-            .grid.grid-cols-1.gap-3(class="sm:grid-cols-2")
-              UFormGroup(label="Date de début" name="startDate")
-                UPopover(:popper="{ placement: 'bottom-start' }")
-                  UButton(
-                    icon="i-heroicons-calendar-days-20-solid"
-                    :label="startDate ? format(startDate, 'd MMM yyyy', { locale: fr }) : $t('dashboard.selectDateRange')"
-                    class="w-full flex justify-between text-sm"
-                    color="primary"
-                    variant="soft"
-                    size="sm"
-                  )
-                    template(#trailing)
-                      UButton(
-                        v-show="startDate"
-                        color="primary"
-                        variant="link"
-                        icon="i-heroicons-x-mark-20-solid"
-                        :padded="false"
-                        @click.prevent="clearStartDate"
-                      )
-                  template(#panel="{ close }")
-                    ft-date-picker(
-                      v-model="startDate"
-                      @close="close"
-                    )
-              UFormGroup(label="Date de fin" name="endDate")
-                UPopover(:popper="{ placement: 'bottom-start' }")
-                  UButton(
-                    icon="i-heroicons-calendar-days-20-solid"
-                    :label="endDate ? format(endDate, 'd MMM yyyy', { locale: fr }) : $t('dashboard.selectDateRange')"
-                    class="w-full flex justify-between text-sm"
-                    color="primary"
-                    variant="soft"
-                    size="sm"
-                  )
-                    template(#trailing)
-                      UButton(
-                        v-show="endDate"
-                        color="primary"
-                        variant="link"
-                        icon="i-heroicons-x-mark-20-solid"
-                        :padded="false"
-                        @click.prevent="clearEndDate"
-                      )
-                  template(#panel="{ close }")
-                    ft-date-picker(
-                      v-model="endDate"
-                      :is-end-date="true"
-                      @close="close"
-                    )
-          UFormGroup(:label="$t('dashboard.productLimit')" name="productLimit")
-            UInput(
-              v-model.number="productLimit"
-              type="number"
-              :min="1"
-              :max="100"
-              class="w-full"
-            )
-          UFormGroup(label="Filtres" name="filters")
-            .flex.items-center
-              UCheckbox(v-model="promotionOnly" color="primary" name="promotionOnly")
-              span.ml-2.text-sm {{ $t('dashboard.promotionOnly') }}
-        .flex.justify-end.mt-3
-          UButton(
-            color="gray"
-            variant="soft"
-            icon="i-heroicons-x-mark"
-            class="mr-2"
-            size="sm"
-            @click="resetFilters"
+.dashboard-page
+  .dashboard-page__content(v-if="permissions.canAccessDashboard")
+    DashboardSection
+      DashboardReveal.dashboard-page__header
+        p.dashboard-page__breadcrumb
+          | {{ $t('dashboard.breadcrumb') }}
+          span(aria-hidden="true") /
+          strong {{ $t('dashboard.title') }}
+        h1.dashboard-page__title {{ $t('dashboard.title') }}
+        p.dashboard-page__subtitle {{ $t('dashboard.subtitle', { year: years.current, previousYear: years.previous }) }}
+      DashboardFilters(
+        v-model="filters"
+        :applied-filters="appliedFilters"
+        :is-loading="isLoading"
+        @refresh="refresh"
+        @reset="reset"
+      )
+    DashboardSkeleton(v-if="isLoading")
+    template(v-else)
+      DashboardSection.dashboard-page__kpis
+        .dashboard-page__kpi-grid
+          DashboardReveal(
+            v-for="(kpi, index) in salesKpis"
+            :key="kpi.name"
+            :class="{ 'dashboard-page__turnover': kpi.name === 'turnover' }"
+            :delay="index * 70"
           )
-            | {{ $t('common.reset') }}
-          UButton(
-            color="primary"
-            icon="i-heroicons-arrow-path"
-            :loading="isLoading"
-            size="sm"
-            @click="fetchFilteredDashboardData"
+            TurnoverMilestoneCard(
+              v-if="kpi.name === 'turnover' && dashboard.isTurnoverMilestoneReached"
+              :kpi="kpi"
+              :previous-year="years.previous"
+            )
+            DashboardKpiCard(
+              v-else
+              :kpi="kpi"
+              :previous-year="years.previous"
+              :highlighted="kpi.name === 'turnover'"
+            )
+
+      DashboardSection(
+        :title="$t('dashboard.sections.sales.title')"
+        :subtitle="$t('dashboard.sections.sales.subtitle', { year: years.current, previousYear: years.previous })"
+      )
+        .dashboard-page__pair
+          DashboardMonthlyChart(
+            :title="$t('dashboard.monthlySales')"
+            :subtitle="$t('dashboard.salesCount')"
+            kind="bars"
+            format="count"
+            :current="monthlyValuesOf(dashboard.monthlySales, 'count')"
+            :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'count')"
+            :years="years"
+            :delay="60"
           )
-            | {{ $t('dashboard.refresh') }}
-  .flex.justify-center.items-center.h-64(v-if="isLoading")
-    icon.animate-spin.h-8.w-8(name="i-heroicons-arrow-path")
-  .dashboard-content(v-else)
-    .grid.grid-cols-1.gap-4.mb-8(class="md:grid-cols-2 lg:grid-cols-3")
-      template(v-for="(stat, index) in statsCards" :key="index")
-        TurnoverMilestoneCard(
-          v-if="stat.isTurnoverMilestone"
-          :title="stat.title"
-          :value="stat.amount"
-          :previous-year-value="stat.previousYearValue"
-          :description="stat.description"
-          :previous-year="previousYear"
+          DashboardMonthlyChart(
+            :title="$t('dashboard.monthlyTurnover')"
+            :subtitle="$t('dashboard.inEuros')"
+            kind="area"
+            format="currency"
+            :current="monthlyValuesOf(dashboard.monthlySales, 'turnover')"
+            :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'turnover')"
+            :years="years"
+            :delay="140"
+          )
+        DashboardCard.dashboard-page__next(
+          v-if="dashboard.previousYearMonthlySales.length > 0"
+          :title="$t('dashboard.evolution.title')"
+          :subtitle="$t('dashboard.evolution.subtitle')"
+          :delay="200"
         )
-        UCard(v-else)
-          template(#header)
-            .text-center
-              h3.text-lg.font-medium {{ stat.title }}
-          template(#default)
-            .text-center(v-if="stat.showDualYear")
-              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-              p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
-                | {{ previousYear }}:&nbsp;
-                span.font-medium {{ stat.isApplicableWithProductFilters ? stat.previousYearValue : areProductFiltersApplied ? 'N/A' : stat.previousYearValue }}
-            .text-center(v-else)
-              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-            p.text-sm.text-gray-500.text-center.mt-2 {{ stat.description }}
-
-    .grid.grid-cols-1.gap-6.mb-8(class="lg:grid-cols-2")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.monthlySales') }}
-        template(#default)
-          .h-80
-            MonthlySalesChart(:data="dashboard.previousYearMonthlySales" :next-year-data="dashboard.monthlySales")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.monthlyTurnover') }}
-        template(#default)
-          .h-80
-            MonthlyTurnoverChart(:data="dashboard.previousYearMonthlySales" :next-year-data="dashboard.monthlySales")
-
-    UCard.mb-8(v-if="dashboard.previousYearMonthlySales.length > 0")
-      template(#header)
-        h3.text-lg.font-medium {{ $t('dashboard.evolution.title') }}
-      template(#default)
-        MonthlyEvolutionChart(:current-year-data="dashboard.monthlySales" :previous-year-data="dashboard.previousYearMonthlySales")
-
-    .grid.grid-cols-1.gap-6.mb-8(class="lg:grid-cols-2")
-      UCard()
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.categoriesDistribution') }}
-        template(#default)
-          .h-80
-            CategoriesPieChart(:data="dashboard.productQuantitiesByCategory" @select-category="onSelectCategory" @navigate-to-parent="navigateToParentCategory")
-      UCard()
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.laboratoriesDistribution') }}
-        template(#default)
-          .h-80
-            LaboratoriesPieChart(:data="dashboard.ordersByLaboratory")
-      UCard(v-if="!areProductFiltersApplied")
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.deliveryMethodsDistribution') }}
-        template(#default)
-          .h-80
-            DeliveryMethodsPieChart(:data="dashboard.ordersByDeliveryMethod")
-      UCard(v-if="!areProductFiltersApplied")
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.monthlyDeliveryPrice') }}
-        template(#default)
-          .h-80
-            MonthlyDeliveryPriceChart(:data="dashboard.previousYearMonthlySales" :next-year-data="dashboard.monthlySales")
-      UCard(v-if="!areDateFiltersApplied")
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.productStockDistribution') }}
-        template(#default)
-          .h-80
-            ProductStockPieChart(:data="dashboard.productStockStats")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.monthlyCanceledTurnover') }}
-        template(#default)
-          .h-80
-            MonthlyCanceledTurnoverChart(:data="dashboard.previousYearMonthlySales" :next-year-data="dashboard.monthlySales")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.turnoverByTaxRate.title') }}
-        template(#default)
-          .h-80
-            TurnoverByTaxRatePieChart(:data="dashboard.revenueByTaxRate")
-
-    h3.text-lg.font-bold.text-primary-700.mb-4.mt-8(v-if="!areProductFiltersApplied") {{ $t('dashboard.userStatistics.title') }}
-    .grid.grid-cols-1.gap-4.mb-8(v-if="!areProductFiltersApplied" class="md:grid-cols-3")
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.userStatistics.totalCustomers') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ dashboard.userStatistics.totalCustomers.toLocaleString() }}
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.userStatistics.customersWithOrders') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ dashboard.userStatistics.customersWithOrders.toLocaleString() }}
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.userStatistics.newsletterSubscribers') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ dashboard.userStatistics.newsletterSubscribers.toLocaleString() }}
-    .grid.grid-cols-1.gap-6.mb-8(v-if="!areProductFiltersApplied" class="lg:grid-cols-2")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.userStatistics.monthlyTrend') }}
-        template(#default)
-          .h-80
-            MonthlyNewsletterChart(:data="dashboard.userStatistics.monthlyNewsletterSubscriptions")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.userStatistics.adoptionRate') }}
-        template(#default)
-          .h-80
-            NewsletterAdoptionPieChart(:data="dashboard.userStatistics.newsletterAdoptionRate")
-
-    h3.text-lg.font-bold.text-primary-700.mb-1.mt-8(v-if="!areProductFiltersApplied") {{ $t('dashboard.cartStatistics.title') }}
-    p.text-sm.text-gray-500.mb-4(v-if="!areProductFiltersApplied") {{ $t('carts.abandonmentRule') }}
-    .grid.grid-cols-1.gap-4.mb-8(v-if="!areProductFiltersApplied" class="md:grid-cols-2 xl:grid-cols-4")
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.created') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ dashboard.cartStatistics.created.toLocaleString() }}
-            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.guestShare', { count: dashboard.cartStatistics.guestCreated.toLocaleString() }) }}
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.abandonmentRate') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ formatPercent(dashboard.cartStatistics.abandonmentRate) }}
-            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.breakdown', { abandoned: dashboard.cartStatistics.abandoned.toLocaleString(), converted: dashboard.cartStatistics.converted.toLocaleString(), inProgress: dashboard.cartStatistics.inProgress.toLocaleString() }) }}
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.conversionRate') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ formatPercent(dashboard.cartStatistics.conversionRate) }}
-            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.conversionHint') }}
-      UCard
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.averageAbandoned') }}
-        template(#default)
-          .text-center
-            p.text-2xl.font-bold {{ formatCurrency(dashboard.cartStatistics.averageAbandonedValue) }}
-            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.averageAbandonedHint') }}
-    .grid.grid-cols-1.gap-6.mb-8(v-if="!areProductFiltersApplied" class="lg:grid-cols-2")
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandoned') }}
-        template(#default)
-          .h-80
-            MonthlyCartsChart(
-              :data="dashboard.cartStatistics.monthlyAbandoned"
-              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandoned"
-              :value-label="$t('dashboard.cartStatistics.abandonedCarts')"
-            )
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandonmentRate') }}
-        template(#default)
-          .h-80
-            MonthlyCartsChart(
-              :data="dashboard.cartStatistics.monthlyAbandonmentRate"
-              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandonmentRate"
-              :value-label="$t('dashboard.cartStatistics.abandonmentRate')"
-              unit=" %"
-            )
-      UCard
-        template(#header)
-          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandonedValue') }}
-        template(#default)
-          .h-80
-            MonthlyCartsChart(
-              :data="dashboard.cartStatistics.monthlyAbandonedValue"
-              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandonedValue"
-              :value-label="$t('dashboard.cartStatistics.abandonedValue')"
-              unit=" €"
-            )
-    UCard.mb-8(v-if="!isPromotionFilterApplied")
-      template(#header)
-        .flex.justify-between.items-center
-          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.topAbandonedProducts') }}
-          UButton(
-            color="primary"
-            variant="soft"
-            icon="i-heroicons-arrow-down-tray"
-            size="sm"
-            :disabled="dashboard.cartStatistics.topAbandonedProducts.length === 0"
-            @click="downloadTopAbandonedProductsCsv"
+          DashboardEvolution(
+            :current-year-sales="dashboard.monthlySales"
+            :previous-year-sales="dashboard.previousYearMonthlySales"
           )
-            | {{ $t('dashboard.topProducts.downloadCsv') }}
-      template(#default)
-        p.text-sm.text-gray-500(v-if="dashboard.cartStatistics.topAbandonedProducts.length === 0") {{ $t('dashboard.cartStatistics.noAbandonedProducts') }}
-        table.min-w-full.divide-y.divide-gray-200(v-else)
-          thead
-            tr
-              th.px-4.py-2.text-left.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.product') }}
-              th.px-4.py-2.text-left.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.ean13') }}
-              th.px-4.py-2.text-right.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.unitPriceWithTax') }}
-              th.px-4.py-2.text-right.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.carts') }}
-          tbody.divide-y.divide-gray-100
-            tr(v-for="product in dashboard.cartStatistics.topAbandonedProducts" :key="product.productUuid")
-              td.px-4.py-2.text-sm {{ product.name }}
-              td.px-4.py-2.text-sm.text-gray-500 {{ product.ean13 }}
-              td.px-4.py-2.text-sm.text-right {{ formatCurrency(product.priceWithTax) }}
-              td.px-4.py-2.text-sm.text-right {{ product.count }}
 
-    UCard.mt-16
-      template(#header)
-        .flex.justify-between.items-center
-          h3.text-lg.font-medium {{ $t('dashboard.topProducts.title') }}
-          UButton(
-            color="primary"
-            variant="soft"
-            icon="i-heroicons-arrow-down-tray"
-            size="sm"
-            :disabled="dashboard.topProducts.length === 0"
-            @click="downloadTopProductsCsv"
+      DashboardSection(
+        :title="$t('dashboard.sections.breakdown.title')"
+        :subtitle="$t('dashboard.sections.breakdown.subtitle')"
+      )
+        DashboardSalesBreakdown(
+          :categories="dashboard.productQuantitiesByCategory"
+          :laboratories="dashboard.ordersByLaboratory"
+        )
+
+      DashboardSection(
+        :title="$t('dashboard.sections.explorer.title')"
+        :subtitle="$t('dashboard.sections.explorer.subtitle')"
+      )
+        DashboardCategoryExplorer(:params="params" :root-name="appliedFilters.category?.name")
+
+      DashboardSection(
+        :title="$t('dashboard.sections.logistics.title')"
+        :subtitle="$t('dashboard.sections.logistics.subtitle')"
+      )
+        DashboardLogistics(
+          :dashboard="dashboard"
+          :years="years"
+          :show-delivery="!areProductFiltersApplied"
+          :show-stock="!areDateFiltersApplied"
+        )
+
+      template(v-if="!areProductFiltersApplied")
+        DashboardSection(
+          :title="$t('dashboard.userStatistics.title')"
+          :subtitle="$t('dashboard.sections.users.subtitle')"
+        )
+          .dashboard-page__small-kpis
+            DashboardReveal(v-for="(kpi, index) in userKpis" :key="kpi.titleKey" :delay="index * 70")
+              DashboardKpiCard(:kpi="kpi")
+          .dashboard-page__pair.dashboard-page__next
+            DashboardMonthlyChart(
+              :title="$t('dashboard.userStatistics.monthlyTrend')"
+              :subtitle="$t('dashboard.userStatistics.subscribers')"
+              kind="bars"
+              format="count"
+              :current="monthlyValuesOf(dashboard.userStatistics.monthlyNewsletterSubscriptions, 'count')"
+              :years="years"
+              :delay="120"
+            )
+            DashboardCard(:title="$t('dashboard.userStatistics.adoptionRate')" :delay="200")
+              DashboardDonut(:donut="adoptionDonut" :size="isMobile ? 120 : 200")
+
+        DashboardSection(
+          :title="$t('dashboard.cartStatistics.title')"
+          :subtitle="$t('carts.abandonmentRule')"
+        )
+          .dashboard-page__small-kpis
+            DashboardReveal(v-for="(kpi, index) in cartKpis" :key="kpi.titleKey" :delay="index * 70")
+              DashboardKpiCard(:kpi="kpi")
+          .dashboard-page__triple.dashboard-page__next
+            DashboardMonthlyChart(
+              :title="$t('dashboard.cartStatistics.monthlyAbandoned')"
+              :subtitle="$t('dashboard.cartStatistics.abandonedCarts')"
+              kind="bars"
+              format="count"
+              :current="dashboard.cartStatistics.monthlyAbandoned"
+              :previous="dashboard.cartStatistics.previousYearMonthlyAbandoned"
+              :years="years"
+              :delay="60"
+            )
+            DashboardMonthlyChart(
+              :title="$t('dashboard.cartStatistics.monthlyAbandonmentRate')"
+              :subtitle="$t('dashboard.cartStatistics.abandonmentRate')"
+              kind="bars"
+              format="percentage"
+              :current="dashboard.cartStatistics.monthlyAbandonmentRate"
+              :previous="dashboard.cartStatistics.previousYearMonthlyAbandonmentRate"
+              :years="years"
+              :delay="130"
+            )
+            DashboardMonthlyChart(
+              :title="$t('dashboard.cartStatistics.monthlyAbandonedValue')"
+              :subtitle="$t('dashboard.inEuros')"
+              kind="bars"
+              format="currency"
+              :current="dashboard.cartStatistics.monthlyAbandonedValue"
+              :previous="dashboard.cartStatistics.previousYearMonthlyAbandonedValue"
+              :years="years"
+              :delay="200"
+            )
+
+      .dashboard-page__products
+        DashboardSection(
+          v-if="!isPromotionFilterApplied"
+          :class="{ 'dashboard-page__next': isMobile }"
+          v-bind="isMobile ? {} : productsHeading"
+        )
+          DashboardTopAbandonedProducts(
+            :products="dashboard.cartStatistics.topAbandonedProducts"
+            :delay="60"
+            @download="downloadTopAbandonedProductsCsv"
           )
-            | {{ $t('dashboard.topProducts.downloadCsv') }}
-      template(#default)
-        UTable(:columns="topProductsColumns" :rows="dashboard.topProducts")
-          template(#categories-data="{ row }")
-            div(v-if="row.categories && row.categories.length")
-              div.mb-1(v-for="categoryItem in row.categories" :key="categoryItem.uuid")
-                UBadge(variant="subtle" :label="categoryItem.name")
-            div(v-else)
-              span.text-gray-400 -
-          template(#laboratory-data="{ row }")
-            span {{ row.laboratory ? row.laboratory.name : '' }}
+        DashboardSection(
+          :class="{ 'dashboard-page__next': !isTopProductsFirst }"
+          v-bind="isTopProductsFirst ? productsHeading : {}"
+        )
+          DashboardTopProducts(:products="dashboard.topProducts" @download="downloadTopProductsCsv")
 
-div.p-8.text-center(v-else)
-  h2.text-2xl.font-bold.text-red-600.mb-4 Accès refusé
-  p.text-gray-600 Vous n'avez pas l'autorisation d'accéder au tableau de bord.
+  .p-8.text-center(v-else)
+    h2.text-2xl.font-bold.text-red-600.mb-4 {{ $t('dashboard.accessDenied.title') }}
+    p.text-gray-600 {{ $t('dashboard.accessDenied.message') }}
 </template>
 
 <script lang="ts" setup>
+import { useDashboardPage } from '@adapters/primary/nuxt/composables/useDashboardPage'
+import { useIsMobile } from '@adapters/primary/nuxt/composables/useIsMobile'
+import {
+  getCartKpisVM,
+  getSalesKpisVM,
+  getUserKpisVM
+} from '@adapters/primary/view-models/dashboard/dashboard-kpis/getDashboardKpisVM'
+import { getDonutVM } from '@adapters/primary/view-models/dashboard/donut/getDonutVM'
+import { monthlyValuesOf } from '@adapters/primary/view-models/dashboard/monthly-chart/getMonthlyChartVM'
+import { getPermissionsVM } from '@adapters/primary/view-models/permissions/getPermissionsVM'
+import { listCategories } from '@core/usecases/categories/list-categories/listCategories'
+import {
+  type ExportTopAbandonedProductsLabels,
+  exportTopAbandonedProductsCSV
+} from '@core/usecases/dashboard/export-top-abandoned-products-csv/exportTopAbandonedProductsCSV'
+import {
+  type ExportTopProductsLabels,
+  exportTopProductsCSV
+} from '@core/usecases/dashboard/export-top-products-csv/exportTopProductsCSV'
+import { listLaboratories } from '@core/usecases/laboratories/laboratory-listing/listLaboratories'
 import { useUserProfileStore } from '@store/userProfileStore'
-import { formatCurrency } from '@utils/formatters'
-import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
 import { useCategoryGateway } from '../../../../../../gateways/categoryGateway'
 import { useDateProvider } from '../../../../../../gateways/dateProvider'
 import { useFileDownloadService } from '../../../../../../gateways/fileDownloadService'
 import { useLaboratoryGateway } from '../../../../../../gateways/laboratoryGateway'
-import { listCategories } from '../../../../../core/usecases/categories/list-categories/listCategories'
-import {
-  type ExportTopAbandonedProductsLabels,
-  exportTopAbandonedProductsCSV
-} from '../../../../../core/usecases/dashboard/export-top-abandoned-products-csv/exportTopAbandonedProductsCSV'
-import {
-  type ExportTopProductsLabels,
-  exportTopProductsCSV
-} from '../../../../../core/usecases/dashboard/export-top-products-csv/exportTopProductsCSV'
-import { listLaboratories } from '../../../../../core/usecases/laboratories/laboratory-listing/listLaboratories'
-import { getCategoriesVM } from '../../../view-models/categories/get-categories/getCategoriesVM'
-import { getLaboratoriesVM } from '../../../view-models/laboratories/get-laboratories/getLaboratoriesVM'
-import { getPermissionsVM } from '../../../view-models/permissions/getPermissionsVM'
-import CategoriesPieChart from '../../components/molecules/CategoriesPieChart.vue'
-import DeliveryMethodsPieChart from '../../components/molecules/DeliveryMethodsPieChart.vue'
-import LaboratoriesPieChart from '../../components/molecules/LaboratoriesPieChart.vue'
-import MonthlyNewsletterChart from '../../components/molecules/MonthlyNewsletterChart.vue'
-import NewsletterAdoptionPieChart from '../../components/molecules/NewsletterAdoptionPieChart.vue'
-import ProductStockPieChart from '../../components/molecules/ProductStockPieChart.vue'
-import TurnoverMilestoneCard from '../../components/molecules/TurnoverMilestoneCard.vue'
-import { useDashboardData } from '../../composables/useDashboardData'
+
+const ADOPTION_COLORS = ['#cd1d8d', '#ecadd4']
 
 definePageMeta({ layout: 'main' })
 
 const { t } = useI18n()
+const isMobile = useIsMobile()
 
-const { isLoading, dashboard, fetchDashboardData } = useDashboardData()
+const {
+  filters,
+  appliedFilters,
+  isLoading,
+  refresh,
+  reset,
+  dashboard,
+  params,
+  years,
+  areProductFiltersApplied,
+  areDateFiltersApplied,
+  isPromotionFilterApplied
+} = useDashboardPage()
 
 const permissions = computed(() => getPermissionsVM())
 const userProfileStore = useUserProfileStore()
 
-const productLimit = ref(50)
-const startDate = ref<number | null>(null)
-const endDate = ref<number | null>(null)
+const salesKpis = computed(() =>
+  getSalesKpisVM(
+    dashboard.value.totalSales,
+    dashboard.value.previousYearTotalSales,
+    areProductFiltersApplied.value
+  )
+)
+const userKpis = computed(() => getUserKpisVM(dashboard.value.userStatistics))
+const cartKpis = computed(() => getCartKpisVM(dashboard.value.cartStatistics))
 
-interface CategoryItem {
-  uuid: string
-  name: string
-  [key: string]: any
-}
+const productsHeading = computed(() => ({
+  title: t('dashboard.sections.products.title'),
+  subtitle: isPromotionFilterApplied.value
+    ? undefined
+    : t('dashboard.sections.products.subtitle')
+}))
+const isTopProductsFirst = computed(
+  () => isMobile.value || isPromotionFilterApplied.value
+)
 
-interface LaboratoryItem {
-  uuid: string
-  name: string
-  [key: string]: any
-}
-
-const laboratory = ref<string | LaboratoryItem | null>(null)
-const category = ref<string | CategoryItem | null>(null)
-const promotionOnly = ref(false)
-const showFilters = ref(false)
-const isLargeScreen = ref(false)
-
-const laboratoriesVM = computed(() => {
-  return getLaboratoriesVM()
+const adoptionDonut = computed(() => {
+  const { subscribers, nonSubscribers } =
+    dashboard.value.userStatistics.newsletterAdoptionRate
+  return getDonutVM(
+    [
+      { label: t('dashboard.userStatistics.subscribers'), value: subscribers },
+      {
+        label: t('dashboard.userStatistics.nonSubscribers'),
+        value: nonSubscribers
+      }
+    ],
+    { colors: ADOPTION_COLORS }
+  )
 })
-
-const categoriesVM = computed(() => {
-  return getCategoriesVM()
-})
-
-const areProductFiltersApplied = ref(false)
-const isPromotionFilterApplied = ref(false)
-
-const formatPercent = (value: number): string =>
-  `${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
-const areDateFiltersApplied = ref(false)
-
-const currentYear = computed(() => {
-  if (endDate.value) {
-    return new Date(endDate.value).getFullYear().toString()
-  }
-  return new Date().getFullYear().toString()
-})
-
-const previousYear = computed(() => {
-  if (endDate.value) {
-    return (new Date(endDate.value).getFullYear() - 1).toString()
-  }
-  return (new Date().getFullYear() - 1).toString()
-})
-
-const statsCards = computed(() => [
-  {
-    title: t('dashboard.totalSales'),
-    value: dashboard.value.totalSales.count.toLocaleString(),
-    previousYearValue:
-      dashboard.value.previousYearTotalSales.count.toLocaleString(),
-    description: t('dashboard.orders'),
-    isApplicableWithProductFilters: true,
-    showDualYear: true
-  },
-  {
-    title: t('dashboard.totalTurnover'),
-    value: formatCurrency(dashboard.value.totalSales.turnover),
-    previousYearValue: formatCurrency(
-      dashboard.value.previousYearTotalSales.turnover
-    ),
-    description: t('dashboard.revenue'),
-    isApplicableWithProductFilters: true,
-    showDualYear: true,
-    isTurnoverMilestone: dashboard.value.isTurnoverMilestoneReached,
-    amount: dashboard.value.totalSales.turnover
-  },
-  {
-    title: t('dashboard.totalTurnoverHT'),
-    value: formatCurrency(dashboard.value.totalSales.turnoverHT),
-    previousYearValue: formatCurrency(
-      dashboard.value.previousYearTotalSales.turnoverHT
-    ),
-    description: t('dashboard.revenueHT'),
-    isApplicableWithProductFilters: true,
-    showDualYear: true
-  },
-  {
-    title: t('dashboard.canceledTurnover'),
-    value: formatCurrency(dashboard.value.totalSales.canceledTurnover),
-    previousYearValue: formatCurrency(
-      dashboard.value.previousYearTotalSales.canceledTurnover
-    ),
-    description: t('dashboard.canceledRevenue'),
-    isApplicableWithProductFilters: true,
-    showDualYear: false
-  },
-  {
-    title: t('dashboard.deliveryPrice'),
-    value: formatCurrency(dashboard.value.totalSales.deliveryPrice),
-    previousYearValue: formatCurrency(
-      dashboard.value.previousYearTotalSales.deliveryPrice
-    ),
-    description: t('dashboard.deliveryRevenue'),
-    isApplicableWithProductFilters: false,
-    showDualYear: false
-  },
-  {
-    title: t('dashboard.averageBasket'),
-    value: formatCurrency(dashboard.value.totalSales.averageBasketValue),
-    previousYearValue: formatCurrency(
-      dashboard.value.previousYearTotalSales.averageBasketValue
-    ),
-    description: t('dashboard.perOrder'),
-    isApplicableWithProductFilters: false,
-    showDualYear: false
-  }
-])
-
-const topProductsColumns = [
-  {
-    key: 'name',
-    label: t('dashboard.topProducts.productName')
-  },
-  {
-    key: 'ean13',
-    label: t('dashboard.topProducts.ean13')
-  },
-  {
-    key: 'categories',
-    label: t('dashboard.topProducts.categories')
-  },
-  {
-    key: 'laboratory',
-    label: t('dashboard.topProducts.laboratory')
-  },
-  {
-    key: 'count',
-    label: t('dashboard.topProducts.orderCount')
-  }
-]
-
-const fetchFilteredDashboardData = async () => {
-  const params: Record<string, any> = {}
-
-  if (productLimit.value) {
-    params.productLimit = productLimit.value
-  }
-
-  if (startDate.value) {
-    params.startDate = new Date(startDate.value)
-  }
-
-  if (endDate.value) {
-    params.endDate = new Date(endDate.value)
-  }
-
-  if (laboratory.value) {
-    params.laboratoryUuid =
-      typeof laboratory.value === 'string'
-        ? laboratory.value
-        : laboratory.value.uuid
-  }
-
-  if (category.value) {
-    params.categoryUuid =
-      typeof category.value === 'string' ? category.value : category.value.uuid
-  }
-
-  if (promotionOnly.value) {
-    params.promotionOnly = promotionOnly.value
-  }
-
-  await fetchDashboardData(params)
-
-  areProductFiltersApplied.value =
-    !!laboratory.value || !!category.value || promotionOnly.value
-  isPromotionFilterApplied.value = promotionOnly.value
-  areDateFiltersApplied.value = !!startDate.value || !!endDate.value
-}
-
-const toggleFilters = () => {
-  showFilters.value = !showFilters.value
-}
-
-const resetFilters = () => {
-  productLimit.value = 50
-  startDate.value = null
-  endDate.value = null
-  laboratory.value = null
-  category.value = null
-  promotionOnly.value = false
-  fetchFilteredDashboardData()
-}
-
-const updateScreenSize = () => {
-  isLargeScreen.value = window.innerWidth >= 768
-}
 
 onMounted(() => {
   listLaboratories(useLaboratoryGateway())
   listCategories(useCategoryGateway())
-
-  const stopWatch = watch(
-    () => userProfileStore.current,
-    (profile) => {
-      if (profile && permissions.value.canAccessDashboard) {
-        fetchFilteredDashboardData()
-        stopWatch()
-      }
-    },
-    { immediate: true }
-  )
-
-  updateScreenSize()
-  window.addEventListener('resize', updateScreenSize)
 })
 
-onUnmounted(() => {
-  window.removeEventListener('resize', updateScreenSize)
-})
-
-const clearStartDate = () => {
-  startDate.value = null
-}
-
-const clearEndDate = () => {
-  endDate.value = null
-}
-
-const clearLaboratory = () => {
-  laboratory.value = null
-}
-
-const clearCategory = () => {
-  category.value = null
-}
-
-const onSelectCategory = (categoryItem: CategoryItem) => {
-  category.value = {
-    uuid: categoryItem.uuid,
-    name: categoryItem.name
-  }
-  fetchFilteredDashboardData()
-}
-
-const navigateToParentCategory = async () => {
-  if (!category.value) {
-    return
-  }
-  const categoryGateway = useCategoryGateway()
-  const categoryUuid =
-    typeof category.value === 'string' ? category.value : category.value.uuid
-  const currentCategory = await categoryGateway.getByUuid(categoryUuid)
-  if (currentCategory && currentCategory.parentUuid) {
-    const parentCategory = await categoryGateway.getByUuid(
-      currentCategory.parentUuid
-    )
-    category.value = parentCategory
-  } else {
-    category.value = null
-  }
-  fetchFilteredDashboardData()
-}
-
-const normalizeText = (text: string): string => {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-}
-
-const categorySearch = (query: string) => {
-  if (!query || !categoriesVM.value.items) {
-    return categoriesVM.value.items || []
-  }
-
-  const normalizedQuery = normalizeText(query)
-
-  return categoriesVM.value.items.filter((option: { name: string }) => {
-    const optionName = option.name || ''
-    const normalizedName = normalizeText(optionName)
-    return normalizedName.includes(normalizedQuery)
-  })
-}
-
-const laboratorySearch = (query: string) => {
-  if (!query || !laboratoriesVM.value.items) {
-    return laboratoriesVM.value.items || []
-  }
-
-  const normalizedQuery = normalizeText(query)
-
-  return laboratoriesVM.value.items.filter((option: { name: string }) => {
-    const optionName = option.name || ''
-    const normalizedName = normalizeText(optionName)
-    return normalizedName.includes(normalizedQuery)
-  })
-}
+const stopWaitingForProfile = watch(
+  () => userProfileStore.current,
+  (profile) => {
+    if (!profile || !permissions.value.canAccessDashboard) return
+    refresh()
+    nextTick(() => stopWaitingForProfile())
+  },
+  { immediate: true }
+)
 
 const downloadTopProductsCsv = () => {
   const labels: ExportTopProductsLabels = {
@@ -734,3 +313,185 @@ const downloadTopAbandonedProductsCsv = () => {
   )
 }
 </script>
+
+<style scoped>
+.dashboard-page {
+  min-height: 100vh;
+  contain: inline-size;
+  overflow-x: clip;
+  padding: 28px 28px 64px;
+  background: #fdf9fb;
+  color: #3b0a2a;
+}
+
+.dashboard-page__content {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.dashboard-page__header {
+  margin-bottom: 20px;
+}
+
+.dashboard-page__breadcrumb {
+  margin-bottom: 12px;
+  color: #7a6470;
+  font-size: 13px;
+}
+
+.dashboard-page__breadcrumb span {
+  margin: 0 6px;
+}
+
+.dashboard-page__breadcrumb strong {
+  color: #3b0a2a;
+  font-weight: 600;
+}
+
+.dashboard-page__title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 34px;
+}
+
+.dashboard-page__subtitle {
+  margin-top: 6px;
+  color: #6f5a66;
+  font-size: 14px;
+}
+
+.dashboard-page__kpis {
+  margin-top: 24px;
+}
+
+.dashboard-page__kpi-grid,
+.dashboard-page__pair,
+.dashboard-page__triple,
+.dashboard-page__small-kpis {
+  display: grid;
+  gap: 16px;
+}
+
+.dashboard-page__kpi-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dashboard-page__pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+}
+
+.dashboard-page__triple {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.dashboard-page__small-kpis {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.dashboard-page__next {
+  margin-top: 16px;
+}
+
+.dashboard-page__products {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 900px) {
+  .dashboard-page__kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .dashboard-page {
+    padding: 16px 16px 48px;
+  }
+
+  .dashboard-page__header {
+    margin-bottom: 12px;
+  }
+
+  .dashboard-page__breadcrumb {
+    display: none;
+  }
+
+  .dashboard-page__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dashboard-page__subtitle {
+    margin-top: 0;
+    font-size: 13px;
+  }
+
+  .dashboard-page__kpis {
+    margin-top: 16px;
+  }
+
+  .dashboard-page__kpi-grid,
+  .dashboard-page__small-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dashboard-page__turnover {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .dashboard-page__kpi-grid > :last-child,
+  .dashboard-page__small-kpis > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-page__pair,
+  .dashboard-page__triple,
+  .dashboard-page__next {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .dashboard-page__pair {
+    margin-top: 0;
+  }
+
+  .dashboard-page__products {
+    flex-direction: column-reverse;
+  }
+
+  .dashboard-page__triple {
+    display: flex;
+    margin-right: -16px;
+    margin-left: -16px;
+    padding: 0 16px 6px;
+    overflow-x: auto;
+    scroll-padding: 0 16px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .dashboard-page__triple > * {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
+  }
+
+  .dashboard-page__pair.dashboard-page__next {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page :deep(*),
+  .dashboard-page :deep(*)::before,
+  .dashboard-page :deep(*)::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
