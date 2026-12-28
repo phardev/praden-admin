@@ -20,24 +20,22 @@ describe('Save loyalty config', () => {
     gateway = new InMemoryLoyaltyGateway(new FakeUuidGenerator())
   })
 
-  describe('Update rates', () => {
+  describe('Update earning rate', () => {
     it('should update the config in the store', async () => {
       givenConfig(loyaltyConfigWithMultipliers)
-      await whenSaveLoyaltyConfig(2.5, 0.05)
+      await whenSaveLoyaltyConfig(2.5)
       expect(store.config).toStrictEqual({
         earningRate: 2.5,
-        redemptionRate: 0.05,
         multipliers: [multiplierPeriod1, multiplierPeriod2]
       })
     })
   })
 
-  describe('Update rates with no multipliers', () => {
+  describe('Update earning rate with no multipliers', () => {
     it('should update the config in the store', async () => {
-      await whenSaveLoyaltyConfig(5, 0.02)
+      await whenSaveLoyaltyConfig(5)
       expect(store.config).toStrictEqual({
         earningRate: 5,
-        redemptionRate: 0.02,
         multipliers: []
       })
     })
@@ -49,11 +47,11 @@ describe('Save loyalty config', () => {
         expect(state.isLoading).toBe(true)
         unsubscribe()
       })
-      await whenSaveLoyaltyConfig(1, 0.01)
+      await whenSaveLoyaltyConfig(1)
     })
 
     it('should be aware that loading is over', async () => {
-      await whenSaveLoyaltyConfig(1, 0.01)
+      await whenSaveLoyaltyConfig(1)
       expect(store.isLoading).toBe(false)
     })
   })
@@ -62,10 +60,7 @@ describe('Save loyalty config', () => {
     gateway.feedWithConfig(config)
   }
 
-  const whenSaveLoyaltyConfig = async (
-    earningRate: number,
-    redemptionRate: number
-  ) => {
-    await saveLoyaltyConfig(earningRate, redemptionRate, gateway)
+  const whenSaveLoyaltyConfig = async (earningRate: number) => {
+    await saveLoyaltyConfig(earningRate, gateway)
   }
 })

@@ -1,10 +1,19 @@
-import type { Dashboard } from '@core/entities/dashboard'
+import {
+  type CartStatistics,
+  type Dashboard,
+  emptyCartStatistics,
+  emptyDashboard
+} from '@core/entities/dashboard'
 import { useStatsStore } from '@store/statsStore'
 import { createPinia, setActivePinia } from 'pinia'
 import {
   calculateEvolution,
+  computeMonthlyEvolutions,
   DashboardVM,
-  getDashboardVM
+  emptyCartStatisticsVM,
+  getDashboardVM,
+  type MonthlySalesVM,
+  TURNOVER_MILESTONE_IN_EUROS
 } from './getDashboardVM'
 
 describe('getDashboardVM', () => {
@@ -131,7 +140,8 @@ describe('getDashboardVM', () => {
         { percentTaxRate: 2.1, revenueTTC: 500000, kind: 'PRODUCT' },
         { percentTaxRate: 20, revenueTTC: 1200000, kind: 'PRODUCT' },
         { percentTaxRate: 20, revenueTTC: 80000, kind: 'DELIVERY' }
-      ]
+      ],
+      cartStatistics: emptyCartStatistics()
     }
 
     statsStore.dashboard = mockDashboard
@@ -179,7 +189,102 @@ describe('getDashboardVM', () => {
         percentTaxRate: entry.percentTaxRate,
         revenueTTC: entry.revenueTTC / 100,
         kind: entry.kind
-      }))
+      })),
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
+    })
+  })
+
+  it('should derive the cart rates and amounts in euros from the cart statistics', () => {
+    const cartStatistics: CartStatistics = {
+      totals: {
+        created: 90,
+        guestCreated: 35,
+        converted: 55,
+        abandoned: 30,
+        abandonedWithValue: 25,
+        inProgress: 5,
+        abandonedValue: 90000
+      },
+      monthly: [
+        {
+          month: '2026-01',
+          created: 40,
+          guestCreated: 15,
+          converted: 25,
+          abandoned: 12,
+          abandonedWithValue: 12,
+          inProgress: 3,
+          abandonedValue: 36000
+        },
+        {
+          month: '2026-02',
+          created: 50,
+          guestCreated: 20,
+          converted: 30,
+          abandoned: 18,
+          abandonedWithValue: 18,
+          inProgress: 2,
+          abandonedValue: 54000
+        }
+      ],
+      previousYearMonthly: [
+        {
+          month: '2025-01',
+          created: 30,
+          guestCreated: 10,
+          converted: 20,
+          abandoned: 10,
+          abandonedWithValue: 10,
+          inProgress: 0,
+          abandonedValue: 27000
+        }
+      ],
+      topAbandonedProducts: [
+        {
+          productUuid: '123',
+          name: 'Product A',
+          ean13: '3401598753214',
+          priceWithTax: 1290,
+          count: 7
+        }
+      ]
+    }
+    statsStore.dashboard = { ...emptyDashboard(), cartStatistics }
+
+    expect(getDashboardVM().cartStatistics).toStrictEqual({
+      created: 90,
+      guestCreated: 35,
+      converted: 55,
+      abandoned: 30,
+      inProgress: 5,
+      abandonmentRate: 35.3,
+      conversionRate: 64.7,
+      averageAbandonedValue: 36,
+      monthlyAbandoned: [
+        { month: '2026-01', value: 12 },
+        { month: '2026-02', value: 18 }
+      ],
+      previousYearMonthlyAbandoned: [{ month: '2025-01', value: 10 }],
+      monthlyAbandonmentRate: [
+        { month: '2026-01', value: 32.4 },
+        { month: '2026-02', value: 37.5 }
+      ],
+      previousYearMonthlyAbandonmentRate: [{ month: '2025-01', value: 33.3 }],
+      monthlyAbandonedValue: [
+        { month: '2026-01', value: 360 },
+        { month: '2026-02', value: 540 }
+      ],
+      previousYearMonthlyAbandonedValue: [{ month: '2025-01', value: 270 }],
+      topAbandonedProducts: [
+        {
+          productUuid: '123',
+          name: 'Product A',
+          ean13: '3401598753214',
+          priceWithTax: 12.9,
+          count: 7
+        }
+      ]
     })
   })
 
@@ -223,8 +328,44 @@ describe('getDashboardVM', () => {
           nonSubscribers: 0
         }
       },
-      revenueByTaxRate: []
+      revenueByTaxRate: [],
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
     })
+  })
+})
+
+describe('turnover milestone', () => {
+  const milestoneInCents = TURNOVER_MILESTONE_IN_EUROS * 100
+
+  const givenTotalTurnoverInCents = (turnover: number) => {
+    const dashboard = emptyDashboard()
+    useStatsStore().dashboard = {
+      ...dashboard,
+      totalSales: { ...dashboard.totalSales, turnover }
+    }
+  }
+
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('should not be reached below the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents - 1)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(false)
+  })
+
+  it('should be reached exactly at the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(true)
+  })
+
+  it('should be reached above the milestone', () => {
+    givenTotalTurnoverInCents(milestoneInCents + 1)
+
+    expect(getDashboardVM().isTurnoverMilestoneReached).toBe(true)
   })
 })
 
@@ -239,5 +380,47 @@ describe('calculateEvolution', () => {
     const result = calculateEvolution(1200, 1000)
 
     expect(result).toBe(20)
+  })
+})
+
+describe('computeMonthlyEvolutions', () => {
+  const monthlySales = (
+    month: string,
+    count: number,
+    turnover: number
+  ): MonthlySalesVM => ({
+    month,
+    count,
+    turnover,
+    canceledTurnover: 0,
+    deliveryPrice: 0,
+    averageBasketValue: 0
+  })
+
+  const currentYear = [
+    monthlySales('2026-01', 150, 1100),
+    monthlySales('2026-02', 50, 400)
+  ]
+  const previousYear = [
+    monthlySales('2025-01', 100, 1000),
+    monthlySales('2025-02', 100, 500),
+    monthlySales('2025-03', 50, 500)
+  ]
+  const monthsWithoutCurrentData = Array(10).fill(null)
+
+  it('should compute order count evolution per month and for the whole year', () => {
+    const result = computeMonthlyEvolutions(currentYear, previousYear, 'count')
+
+    expect(result).toStrictEqual([50, -50, ...monthsWithoutCurrentData, -20])
+  })
+
+  it('should compute turnover evolution per month and for the whole year', () => {
+    const result = computeMonthlyEvolutions(
+      currentYear,
+      previousYear,
+      'turnover'
+    )
+
+    expect(result).toStrictEqual([10, -20, ...monthsWithoutCurrentData, -25])
   })
 })

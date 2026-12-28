@@ -118,19 +118,28 @@ div(v-if="permissions.canAccessDashboard")
     icon.animate-spin.h-8.w-8(name="i-heroicons-arrow-path")
   .dashboard-content(v-else)
     .grid.grid-cols-1.gap-4.mb-8(class="md:grid-cols-2 lg:grid-cols-3")
-      UCard(v-for="(stat, index) in statsCards" :key="index")
-        template(#header)
-          .text-center
-            h3.text-lg.font-medium {{ stat.title }}
-        template(#default)
-          .text-center(v-if="stat.showDualYear")
-            p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-            p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
-              | {{ previousYear }}:&nbsp;
-              span.font-medium {{ stat.isApplicableWithProductFilters ? stat.previousYearValue : areProductFiltersApplied ? 'N/A' : stat.previousYearValue }}
-          .text-center(v-else)
-            p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
-          p.text-sm.text-gray-500.text-center.mt-2 {{ stat.description }}
+      template(v-for="(stat, index) in statsCards" :key="index")
+        TurnoverMilestoneCard(
+          v-if="stat.isTurnoverMilestone"
+          :title="stat.title"
+          :value="stat.amount"
+          :previous-year-value="stat.previousYearValue"
+          :description="stat.description"
+          :previous-year="previousYear"
+        )
+        UCard(v-else)
+          template(#header)
+            .text-center
+              h3.text-lg.font-medium {{ stat.title }}
+          template(#default)
+            .text-center(v-if="stat.showDualYear")
+              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
+              p.text-xs.text-gray-500.mt-1.tabular-nums.whitespace-nowrap
+                | {{ previousYear }}:&nbsp;
+                span.font-medium {{ stat.isApplicableWithProductFilters ? stat.previousYearValue : areProductFiltersApplied ? 'N/A' : stat.previousYearValue }}
+            .text-center(v-else)
+              p.font-bold.tabular-nums.whitespace-nowrap(class="text-2xl") {{ stat.isApplicableWithProductFilters ? stat.value : areProductFiltersApplied ? 'N/A' : stat.value }}
+            p.text-sm.text-gray-500.text-center.mt-2 {{ stat.description }}
 
     .grid.grid-cols-1.gap-6.mb-8(class="lg:grid-cols-2")
       UCard
@@ -148,9 +157,7 @@ div(v-if="permissions.canAccessDashboard")
 
     UCard.mb-8(v-if="dashboard.previousYearMonthlySales.length > 0")
       template(#header)
-        h3.text-lg.font-medium {{ $t('dashboard.evolution.title') }} (
-          span.text-primary {{ $t('dashboard.evolution.titleSuffix') }}
-          | )
+        h3.text-lg.font-medium {{ $t('dashboard.evolution.title') }}
       template(#default)
         MonthlyEvolutionChart(:current-year-data="dashboard.monthlySales" :previous-year-data="dashboard.previousYearMonthlySales")
 
@@ -235,6 +242,103 @@ div(v-if="permissions.canAccessDashboard")
           .h-80
             NewsletterAdoptionPieChart(:data="dashboard.userStatistics.newsletterAdoptionRate")
 
+    h3.text-lg.font-bold.text-primary-700.mb-1.mt-8(v-if="!areProductFiltersApplied") {{ $t('dashboard.cartStatistics.title') }}
+    p.text-sm.text-gray-500.mb-4(v-if="!areProductFiltersApplied") {{ $t('carts.abandonmentRule') }}
+    .grid.grid-cols-1.gap-4.mb-8(v-if="!areProductFiltersApplied" class="md:grid-cols-2 xl:grid-cols-4")
+      UCard
+        template(#header)
+          .text-center
+            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.created') }}
+        template(#default)
+          .text-center
+            p.text-2xl.font-bold {{ dashboard.cartStatistics.created.toLocaleString() }}
+            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.guestShare', { count: dashboard.cartStatistics.guestCreated.toLocaleString() }) }}
+      UCard
+        template(#header)
+          .text-center
+            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.abandonmentRate') }}
+        template(#default)
+          .text-center
+            p.text-2xl.font-bold {{ formatPercent(dashboard.cartStatistics.abandonmentRate) }}
+            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.breakdown', { abandoned: dashboard.cartStatistics.abandoned.toLocaleString(), converted: dashboard.cartStatistics.converted.toLocaleString(), inProgress: dashboard.cartStatistics.inProgress.toLocaleString() }) }}
+      UCard
+        template(#header)
+          .text-center
+            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.conversionRate') }}
+        template(#default)
+          .text-center
+            p.text-2xl.font-bold {{ formatPercent(dashboard.cartStatistics.conversionRate) }}
+            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.conversionHint') }}
+      UCard
+        template(#header)
+          .text-center
+            h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.averageAbandoned') }}
+        template(#default)
+          .text-center
+            p.text-2xl.font-bold {{ formatCurrency(dashboard.cartStatistics.averageAbandonedValue) }}
+            p.text-sm.text-gray-500 {{ $t('dashboard.cartStatistics.averageAbandonedHint') }}
+    .grid.grid-cols-1.gap-6.mb-8(v-if="!areProductFiltersApplied" class="lg:grid-cols-2")
+      UCard
+        template(#header)
+          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandoned') }}
+        template(#default)
+          .h-80
+            MonthlyCartsChart(
+              :data="dashboard.cartStatistics.monthlyAbandoned"
+              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandoned"
+              :value-label="$t('dashboard.cartStatistics.abandonedCarts')"
+            )
+      UCard
+        template(#header)
+          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandonmentRate') }}
+        template(#default)
+          .h-80
+            MonthlyCartsChart(
+              :data="dashboard.cartStatistics.monthlyAbandonmentRate"
+              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandonmentRate"
+              :value-label="$t('dashboard.cartStatistics.abandonmentRate')"
+              unit=" %"
+            )
+      UCard
+        template(#header)
+          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.monthlyAbandonedValue') }}
+        template(#default)
+          .h-80
+            MonthlyCartsChart(
+              :data="dashboard.cartStatistics.monthlyAbandonedValue"
+              :previous-year-data="dashboard.cartStatistics.previousYearMonthlyAbandonedValue"
+              :value-label="$t('dashboard.cartStatistics.abandonedValue')"
+              unit=" €"
+            )
+    UCard.mb-8(v-if="!isPromotionFilterApplied")
+      template(#header)
+        .flex.justify-between.items-center
+          h3.text-lg.font-medium {{ $t('dashboard.cartStatistics.topAbandonedProducts') }}
+          UButton(
+            color="primary"
+            variant="soft"
+            icon="i-heroicons-arrow-down-tray"
+            size="sm"
+            :disabled="dashboard.cartStatistics.topAbandonedProducts.length === 0"
+            @click="downloadTopAbandonedProductsCsv"
+          )
+            | {{ $t('dashboard.topProducts.downloadCsv') }}
+      template(#default)
+        p.text-sm.text-gray-500(v-if="dashboard.cartStatistics.topAbandonedProducts.length === 0") {{ $t('dashboard.cartStatistics.noAbandonedProducts') }}
+        table.min-w-full.divide-y.divide-gray-200(v-else)
+          thead
+            tr
+              th.px-4.py-2.text-left.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.product') }}
+              th.px-4.py-2.text-left.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.ean13') }}
+              th.px-4.py-2.text-right.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.unitPriceWithTax') }}
+              th.px-4.py-2.text-right.text-sm.font-semibold {{ $t('dashboard.cartStatistics.headers.carts') }}
+          tbody.divide-y.divide-gray-100
+            tr(v-for="product in dashboard.cartStatistics.topAbandonedProducts" :key="product.productUuid")
+              td.px-4.py-2.text-sm {{ product.name }}
+              td.px-4.py-2.text-sm.text-gray-500 {{ product.ean13 }}
+              td.px-4.py-2.text-sm.text-right {{ formatCurrency(product.priceWithTax) }}
+              td.px-4.py-2.text-sm.text-right {{ product.count }}
+
     UCard.mt-16
       template(#header)
         .flex.justify-between.items-center
@@ -275,6 +379,10 @@ import { useFileDownloadService } from '../../../../../../gateways/fileDownloadS
 import { useLaboratoryGateway } from '../../../../../../gateways/laboratoryGateway'
 import { listCategories } from '../../../../../core/usecases/categories/list-categories/listCategories'
 import {
+  type ExportTopAbandonedProductsLabels,
+  exportTopAbandonedProductsCSV
+} from '../../../../../core/usecases/dashboard/export-top-abandoned-products-csv/exportTopAbandonedProductsCSV'
+import {
   type ExportTopProductsLabels,
   exportTopProductsCSV
 } from '../../../../../core/usecases/dashboard/export-top-products-csv/exportTopProductsCSV'
@@ -288,6 +396,7 @@ import LaboratoriesPieChart from '../../components/molecules/LaboratoriesPieChar
 import MonthlyNewsletterChart from '../../components/molecules/MonthlyNewsletterChart.vue'
 import NewsletterAdoptionPieChart from '../../components/molecules/NewsletterAdoptionPieChart.vue'
 import ProductStockPieChart from '../../components/molecules/ProductStockPieChart.vue'
+import TurnoverMilestoneCard from '../../components/molecules/TurnoverMilestoneCard.vue'
 import { useDashboardData } from '../../composables/useDashboardData'
 
 definePageMeta({ layout: 'main' })
@@ -330,6 +439,10 @@ const categoriesVM = computed(() => {
 })
 
 const areProductFiltersApplied = ref(false)
+const isPromotionFilterApplied = ref(false)
+
+const formatPercent = (value: number): string =>
+  `${value.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`
 const areDateFiltersApplied = ref(false)
 
 const currentYear = computed(() => {
@@ -364,7 +477,9 @@ const statsCards = computed(() => [
     ),
     description: t('dashboard.revenue'),
     isApplicableWithProductFilters: true,
-    showDualYear: true
+    showDualYear: true,
+    isTurnoverMilestone: dashboard.value.isTurnoverMilestoneReached,
+    amount: dashboard.value.totalSales.turnover
   },
   {
     title: t('dashboard.totalTurnoverHT'),
@@ -466,6 +581,7 @@ const fetchFilteredDashboardData = async () => {
 
   areProductFiltersApplied.value =
     !!laboratory.value || !!category.value || promotionOnly.value
+  isPromotionFilterApplied.value = promotionOnly.value
   areDateFiltersApplied.value = !!startDate.value || !!endDate.value
 }
 
@@ -597,6 +713,21 @@ const downloadTopProductsCsv = () => {
   }
   exportTopProductsCSV(
     dashboard.value.topProducts,
+    useFileDownloadService(),
+    useDateProvider(),
+    labels
+  )
+}
+
+const downloadTopAbandonedProductsCsv = () => {
+  const labels: ExportTopAbandonedProductsLabels = {
+    filenamePrefix: t('dashboard.cartStatistics.filenamePrefix'),
+    productName: t('dashboard.cartStatistics.headers.product'),
+    ean13: t('dashboard.cartStatistics.headers.ean13'),
+    unitPriceWithTax: t('dashboard.cartStatistics.headers.unitPriceWithTax'),
+    cartCount: t('dashboard.cartStatistics.headers.carts')
+  }
+  exportTopAbandonedProductsCSV(
     useFileDownloadService(),
     useDateProvider(),
     labels

@@ -49,18 +49,23 @@ export class RoleFormFieldsReader extends FormFieldsReader {
       [PermissionResource.CATEGORIES]: 'Catégories',
       [PermissionResource.PROMOTIONS]: 'Promotions',
       [PermissionResource.PROMOTION_CODES]: 'Codes de promotion',
+      [PermissionResource.VOUCHERS]: "Bons d'achat",
+      [PermissionResource.WELCOME_CODES]: 'Codes de bienvenue',
       [PermissionResource.CUSTOMERS]: 'Clients',
       [PermissionResource.NEWSLETTER]: 'Newsletter',
       [PermissionResource.SUPPORT]: 'SAV',
       [PermissionResource.DELIVERIES]: 'Livraisons',
+      [PermissionResource.CARRIERS]: 'Transporteurs',
       [PermissionResource.PREPARATIONS]: 'Préparations',
       [PermissionResource.ORDERS]: 'Commandes',
       [PermissionResource.BANNERS]: 'Bannières',
       [PermissionResource.STAFF]: 'Équipe',
+      [PermissionResource.OPERATOR_STATISTICS]: 'Statistiques opérateurs',
       [PermissionResource.RESEARCH]: 'Recherche',
       [PermissionResource.SHOP_MANAGEMENT]: 'Gestion Boutique',
       [PermissionResource.DELIVERY_PRICE_RULES]: 'Règles de prix de livraison',
-      [PermissionResource.LOYALTY]: 'Fidélité'
+      [PermissionResource.LOYALTY]: 'Fidélité',
+      [PermissionResource.ASSISTANCE]: 'Assistance'
     }
 
     return Object.values(PermissionResource)

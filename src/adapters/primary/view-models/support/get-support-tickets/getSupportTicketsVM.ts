@@ -1,11 +1,18 @@
 import {
+  ActiveFilterVM,
+  customerPeriodActiveFilters
+} from '@adapters/primary/view-models/shared/filters'
+import {
   Ticket,
   TicketMessageType,
   TicketPriority,
   TicketStatus
 } from '@core/entities/ticket'
 import { UUID } from '@core/types/types'
+import { SupportTicketsFilters } from '@core/usecases/support/getSupportTickets'
 import { useTicketStore } from '@store/ticketStore'
+import { getDisplayName } from '@utils/displayName'
+import { timestampToLocaleString } from '@utils/formatters'
 
 export interface TicketItemVM {
   uuid: UUID
@@ -28,6 +35,8 @@ export interface KanbanColumnWithKey extends KanbanColumn {
 
 export interface GetSupportTicketsVM {
   columns: Array<KanbanColumnWithKey>
+  currentFilters: SupportTicketsFilters
+  activeFilters: Array<ActiveFilterVM>
   isLoading: boolean
 }
 
@@ -50,7 +59,7 @@ const mapTicketToVM = (ticket: Ticket): TicketItemVM => ({
   uuid: ticket.uuid,
   ticketNumber: ticket.ticketNumber,
   subject: ticket.subject,
-  customerName: `${ticket.customer.firstname} ${ticket.customer.lastname}`,
+  customerName: getDisplayName(ticket.customer),
   priority: ticket.priority,
   createdAt: ticket.createdAt,
   firstMessageContent:
@@ -113,6 +122,8 @@ export const getSupportTicketsVM = (): GetSupportTicketsVM => {
 
   return {
     columns,
+    currentFilters: ticketStore.filters,
+    activeFilters: customerPeriodActiveFilters(ticketStore.filters),
     isLoading: ticketStore.isLoading
   }
 }

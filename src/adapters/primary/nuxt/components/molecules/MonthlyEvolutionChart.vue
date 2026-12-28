@@ -17,11 +17,18 @@
             :key="'turnover-' + index"
             :class="getEvolutionClass(evolution)"
           ) {{ formatEvolution(evolution) }}
+        tr
+          td.py-3.px-3.text-left.text-gray-600.font-medium {{ $t('dashboard.evolution.ordersLabel') }}
+          td.py-3.px-3.text-center(
+            v-for="(evolution, index) in orderCountEvolutions"
+            :key="'orders-' + index"
+            :class="getEvolutionClass(evolution)"
+          ) {{ formatEvolution(evolution) }}
 </template>
 
 <script lang="ts" setup>
 import {
-  calculateEvolution,
+  computeMonthlyEvolutions,
   type MonthlySalesVM
 } from '../../../view-models/dashboard/get-dashboard/getDashboardVM'
 
@@ -31,22 +38,6 @@ interface Props {
 }
 
 const props = defineProps<Props>()
-const { t } = useI18n()
-
-const MONTHS = [
-  '01',
-  '02',
-  '03',
-  '04',
-  '05',
-  '06',
-  '07',
-  '08',
-  '09',
-  '10',
-  '11',
-  '12'
-]
 
 const MONTH_LABELS = [
   'Jan',
@@ -65,53 +56,21 @@ const MONTH_LABELS = [
 
 const headers = computed(() => [...MONTH_LABELS, 'Total'])
 
-const extractMonth = (monthString: string): string => {
-  return monthString.split('-')[1]
-}
+const turnoverEvolutions = computed(() =>
+  computeMonthlyEvolutions(
+    props.currentYearData,
+    props.previousYearData,
+    'turnover'
+  )
+)
 
-const createMonthMap = (
-  data: MonthlySalesVM[]
-): Map<string, MonthlySalesVM> => {
-  const map = new Map<string, MonthlySalesVM>()
-  data.forEach((item) => {
-    const month = extractMonth(item.month)
-    map.set(month, item)
-  })
-  return map
-}
-
-const turnoverEvolutions = computed(() => {
-  const currentMap = createMonthMap(props.currentYearData)
-  const previousMap = createMonthMap(props.previousYearData)
-
-  const monthlyEvolutions: (number | null)[] = []
-  let totalCurrent = 0
-  let totalPrevious = 0
-
-  MONTHS.forEach((month) => {
-    const currentData = currentMap.get(month)
-    const previousData = previousMap.get(month)
-
-    const currentTurnover = currentData?.turnover || 0
-    const previousTurnover = previousData?.turnover || 0
-
-    totalCurrent += currentTurnover
-    totalPrevious += previousTurnover
-
-    if (!currentData) {
-      monthlyEvolutions.push(null)
-    } else {
-      monthlyEvolutions.push(
-        calculateEvolution(currentTurnover, previousTurnover)
-      )
-    }
-  })
-
-  const totalEvolution = calculateEvolution(totalCurrent, totalPrevious)
-  monthlyEvolutions.push(totalEvolution)
-
-  return monthlyEvolutions
-})
+const orderCountEvolutions = computed(() =>
+  computeMonthlyEvolutions(
+    props.currentYearData,
+    props.previousYearData,
+    'count'
+  )
+)
 
 const formatEvolution = (evolution: number | null): string => {
   if (evolution === null) {

@@ -2,6 +2,8 @@ import { axiosWithBearer } from '@adapters/primary/nuxt/utils/axios'
 import { Ticket, TicketPriority } from '@core/entities/ticket'
 import { TicketGateway } from '@core/gateways/ticketGateway'
 import { UUID } from '@core/types/types'
+import { CreateTicketDTO } from '@core/usecases/support/createTicket'
+import { SupportTicketsFilters } from '@core/usecases/support/getSupportTickets'
 import { RealGateway } from '../order-gateways/RealOrderGateway'
 
 export class RealTicketGateway extends RealGateway implements TicketGateway {
@@ -9,8 +11,10 @@ export class RealTicketGateway extends RealGateway implements TicketGateway {
     super(url)
   }
 
-  async list(): Promise<Array<Ticket>> {
-    const res = await axiosWithBearer.get(`${this.baseUrl}/tickets`)
+  async list(filters: SupportTicketsFilters = {}): Promise<Array<Ticket>> {
+    const res = await axiosWithBearer.get(`${this.baseUrl}/tickets`, {
+      params: filters
+    })
     return Promise.resolve(res.data.items)
   }
 
@@ -31,6 +35,27 @@ export class RealTicketGateway extends RealGateway implements TicketGateway {
       `${this.baseUrl}/orders/${orderUuid}/tickets`
     )
     return Promise.resolve(res.data.items)
+  }
+
+  async create(dto: CreateTicketDTO): Promise<Ticket> {
+    const formData = this.createFormData({
+      customerUuid: dto.customer.uuid,
+      subject: dto.subject,
+      description: dto.description,
+      priority: dto.priority,
+      orderUuid: dto.orderUuid,
+      attachments: dto.attachments
+    })
+    const res = await axiosWithBearer.post(
+      `${this.baseUrl}/tickets`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      }
+    )
+    return Promise.resolve(res.data)
   }
 
   async addReply(

@@ -10,18 +10,23 @@ export interface GetPermissionsVM {
   canAccessCategories: boolean
   canAccessPromotions: boolean
   canAccessPromotionCodes: boolean
+  canAccessVouchers: boolean
+  canAccessWelcomeCodes: boolean
   canAccessCustomers: boolean
   canAccessNewsletter: boolean
   canAccessSupport: boolean
   canAccessDeliveries: boolean
+  canAccessCarriers: boolean
   canAccessDeliveryPriceRules: boolean
   canAccessPreparations: boolean
   canAccessOrders: boolean
   canAccessShopManagement: boolean
   canAccessBanners: boolean
   canAccessStaff: boolean
+  canAccessOperatorStatistics: boolean
   canAccessResearch: boolean
   canAccessLoyalty: boolean
+  canAccessAssistance: boolean
 }
 
 export const getPermissionsVM = (): GetPermissionsVM => {
@@ -49,6 +54,12 @@ export const getPermissionsVM = (): GetPermissionsVM => {
     canAccessPromotionCodes: userProfileStore.hasPermission(
       PermissionResource.PROMOTION_CODES
     ),
+    canAccessVouchers: userProfileStore.hasPermission(
+      PermissionResource.VOUCHERS
+    ),
+    canAccessWelcomeCodes: userProfileStore.hasPermission(
+      PermissionResource.WELCOME_CODES
+    ),
     canAccessCustomers: userProfileStore.hasPermission(
       PermissionResource.CUSTOMERS
     ),
@@ -60,6 +71,9 @@ export const getPermissionsVM = (): GetPermissionsVM => {
     ),
     canAccessDeliveries: userProfileStore.hasPermission(
       PermissionResource.DELIVERIES
+    ),
+    canAccessCarriers: userProfileStore.hasPermission(
+      PermissionResource.CARRIERS
     ),
     canAccessDeliveryPriceRules: userProfileStore.hasPermission(
       PermissionResource.DELIVERY_PRICE_RULES
@@ -75,9 +89,17 @@ export const getPermissionsVM = (): GetPermissionsVM => {
       PermissionResource.BANNERS
     ),
     canAccessStaff: userProfileStore.hasPermission(PermissionResource.STAFF),
+    canAccessOperatorStatistics: userProfileStore.hasPermission(
+      PermissionResource.OPERATOR_STATISTICS
+    ),
     canAccessResearch: userProfileStore.hasPermission(
       PermissionResource.RESEARCH
     ),
-    canAccessLoyalty: userProfileStore.hasPermission(PermissionResource.LOYALTY)
+    canAccessLoyalty: userProfileStore.hasPermission(
+      PermissionResource.LOYALTY
+    ),
+    canAccessAssistance: userProfileStore.hasPermission(
+      PermissionResource.ASSISTANCE
+    )
   }
 }

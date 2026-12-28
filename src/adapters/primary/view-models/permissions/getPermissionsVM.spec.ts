@@ -30,18 +30,23 @@ describe('Get permissions VM', () => {
         canAccessCategories: false,
         canAccessPromotions: false,
         canAccessPromotionCodes: false,
+        canAccessVouchers: false,
+        canAccessWelcomeCodes: false,
         canAccessCustomers: false,
         canAccessNewsletter: false,
         canAccessSupport: false,
         canAccessDeliveries: false,
+        canAccessCarriers: false,
         canAccessDeliveryPriceRules: false,
         canAccessPreparations: false,
         canAccessOrders: false,
         canAccessShopManagement: false,
         canAccessBanners: false,
         canAccessStaff: false,
+        canAccessOperatorStatistics: false,
         canAccessResearch: false,
-        canAccessLoyalty: false
+        canAccessLoyalty: false,
+        canAccessAssistance: false
       })
     })
   })
@@ -58,18 +63,23 @@ describe('Get permissions VM', () => {
         canAccessCategories: false,
         canAccessPromotions: false,
         canAccessPromotionCodes: false,
+        canAccessVouchers: false,
+        canAccessWelcomeCodes: false,
         canAccessCustomers: false,
         canAccessNewsletter: false,
         canAccessSupport: false,
         canAccessDeliveries: false,
+        canAccessCarriers: false,
         canAccessDeliveryPriceRules: false,
         canAccessPreparations: false,
         canAccessOrders: false,
         canAccessShopManagement: false,
         canAccessBanners: false,
         canAccessStaff: false,
+        canAccessOperatorStatistics: false,
         canAccessResearch: false,
-        canAccessLoyalty: false
+        canAccessLoyalty: false,
+        canAccessAssistance: false
       })
     })
   })
@@ -86,18 +96,23 @@ describe('Get permissions VM', () => {
         canAccessCategories: false,
         canAccessPromotions: false,
         canAccessPromotionCodes: false,
+        canAccessVouchers: false,
+        canAccessWelcomeCodes: false,
         canAccessCustomers: true,
         canAccessNewsletter: true,
         canAccessSupport: true,
         canAccessDeliveries: false,
+        canAccessCarriers: false,
         canAccessDeliveryPriceRules: false,
         canAccessPreparations: true,
         canAccessOrders: true,
         canAccessShopManagement: false,
         canAccessBanners: false,
         canAccessStaff: false,
+        canAccessOperatorStatistics: false,
         canAccessResearch: false,
-        canAccessLoyalty: false
+        canAccessLoyalty: false,
+        canAccessAssistance: false
       })
     })
   })
@@ -114,18 +129,23 @@ describe('Get permissions VM', () => {
         canAccessCategories: true,
         canAccessPromotions: true,
         canAccessPromotionCodes: true,
+        canAccessVouchers: true,
+        canAccessWelcomeCodes: true,
         canAccessCustomers: true,
         canAccessNewsletter: true,
         canAccessSupport: true,
         canAccessDeliveries: true,
+        canAccessCarriers: true,
         canAccessDeliveryPriceRules: true,
         canAccessPreparations: true,
         canAccessOrders: true,
         canAccessShopManagement: true,
         canAccessBanners: true,
         canAccessStaff: false,
+        canAccessOperatorStatistics: false,
         canAccessResearch: false,
-        canAccessLoyalty: true
+        canAccessLoyalty: true,
+        canAccessAssistance: true
       })
     })
   })
@@ -142,18 +162,23 @@ describe('Get permissions VM', () => {
         canAccessCategories: true,
         canAccessPromotions: true,
         canAccessPromotionCodes: true,
+        canAccessVouchers: true,
+        canAccessWelcomeCodes: true,
         canAccessCustomers: true,
         canAccessNewsletter: true,
         canAccessSupport: true,
         canAccessDeliveries: true,
+        canAccessCarriers: true,
         canAccessDeliveryPriceRules: true,
         canAccessPreparations: true,
         canAccessOrders: true,
         canAccessShopManagement: true,
         canAccessBanners: true,
         canAccessStaff: true,
+        canAccessOperatorStatistics: true,
         canAccessResearch: true,
-        canAccessLoyalty: true
+        canAccessLoyalty: true,
+        canAccessAssistance: true
       })
     })
   })

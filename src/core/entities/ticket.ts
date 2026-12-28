@@ -1,5 +1,7 @@
 import { Mail, Timestamp, UUID } from '@core/types/types'
 
+export const PHARMACY_AUTHOR_UUID = 'admin'
+
 export enum TicketStatus {
   NEW = 'NEW',
   STARTED = 'STARTED',
@@ -37,8 +39,8 @@ export interface TicketMessage {
 export interface TicketCustomer {
   uuid: UUID
   email: Mail
-  firstname: string
-  lastname: string
+  firstname?: string
+  lastname?: string
 }
 
 export interface Ticket {

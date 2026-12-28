@@ -41,6 +41,16 @@ export const fullMenu: NavigationMenu = {
           name: 'Codes promotion',
           icon: 'ic:outline-discount',
           href: '/promotion-codes'
+        },
+        {
+          name: 'Codes de bienvenue',
+          icon: 'mdi:hand-wave-outline',
+          href: '/welcome-codes'
+        },
+        {
+          name: "Bons d'achat",
+          icon: 'mdi:gift-outline',
+          href: '/vouchers'
         }
       ]
     },
@@ -51,6 +61,11 @@ export const fullMenu: NavigationMenu = {
           name: 'Clients',
           icon: 'material-symbols:person-outline-rounded',
           href: '/customers'
+        },
+        {
+          name: 'Paniers',
+          icon: 'mdi:cart-outline',
+          href: '/customers/carts'
         },
         {
           name: 'Newsletter',
@@ -81,6 +96,11 @@ export const fullMenu: NavigationMenu = {
           name: 'Règles de prix',
           icon: 'mdi:truck-delivery-outline',
           href: '/delivery-price-rules'
+        },
+        {
+          name: 'Transporteurs',
+          icon: 'mdi:truck-outline',
+          href: '/carriers'
         }
       ]
     },
@@ -101,6 +121,16 @@ export const fullMenu: NavigationMenu = {
           name: 'Commandes',
           icon: 'material-symbols:orders-outline',
           href: '/orders'
+        }
+      ]
+    },
+    {
+      title: 'Assistance',
+      links: [
+        {
+          name: 'Mes demandes',
+          icon: 'heroicons:lifebuoy',
+          href: '/assistance'
         }
       ]
     },
@@ -126,6 +156,11 @@ export const fullMenu: NavigationMenu = {
           name: 'Équipe',
           icon: 'material-symbols:group-outline',
           href: '/staff'
+        },
+        {
+          name: 'Statistiques opérateurs',
+          icon: 'material-symbols:bar-chart',
+          href: '/staff/statistics'
         },
         {
           name: 'Recherche',

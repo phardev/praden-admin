@@ -8,7 +8,8 @@ import { Customer } from '@core/entities/customer'
 import { Delivery, DeliveryStatus } from '@core/entities/delivery'
 import {
   AnonymousOrder,
-  DeliveryType,
+  isCollectedAtPharmacyCounter,
+  isShippedByCarrier,
   Order,
   OrderLineStatus,
   PaymentStatus
@@ -164,6 +165,7 @@ describe('Get order VM', () => {
               phone: lucasLefevre.phone
             },
             deliveryAddress: {
+              pickupName: 'Tabac Le Marigny',
               name: 'Lucas Lefèvre',
               address: '12 rue des peupliers',
               city: 'PlopLand',
@@ -444,9 +446,13 @@ describe('Get order VM', () => {
       trackingNumber: delivery.trackingNumber ?? '',
       weight: delivery.weight / 1000,
       status: delivery.status,
-      canMarkAsDelivered: delivery.method.type === DeliveryType.ClickAndCollect,
+      canMarkAsDelivered: isCollectedAtPharmacyCounter(delivery.method),
       canGenerateLabel:
-        delivery.method.type === DeliveryType.Delivery &&
+        isShippedByCarrier(delivery.method) &&
+        delivery.status === DeliveryStatus.Prepared &&
+        !delivery.trackingNumber,
+      canAddTrackingNumber:
+        isShippedByCarrier(delivery.method) &&
         delivery.status === DeliveryStatus.Prepared &&
         !delivery.trackingNumber
     }

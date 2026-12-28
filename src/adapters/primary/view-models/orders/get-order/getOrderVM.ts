@@ -1,11 +1,15 @@
-import { AddressVM } from '@adapters/primary/view-models/invoices/get-invoice/getInvoiceVM'
+import {
+  DeliveryAddressVM,
+  getPickupNameVM
+} from '@adapters/primary/view-models/invoices/get-invoice/getInvoiceVM'
 import { Header } from '@adapters/primary/view-models/preparations/get-orders-to-prepare/getPreparationsVM'
 import { DeliveryStatus } from '@core/entities/delivery'
 import {
-  DeliveryType,
   getDeliveryStatus,
   getOrderStatus,
   isAnonymousOrder,
+  isCollectedAtPharmacyCounter,
+  isShippedByCarrier,
   Order,
   OrderLineStatus,
   PaymentStatus
@@ -31,12 +35,13 @@ export interface OrderDeliveriesItemVM {
   followUrl?: string
   canMarkAsDelivered: boolean
   canGenerateLabel: boolean
+  canAddTrackingNumber: boolean
 }
 
 export interface GetOrderVM {
   reference: string
   customer: OrderCustomerVM
-  deliveryAddress: AddressVM
+  deliveryAddress: DeliveryAddressVM
   orderStatus: OrderLineStatus
   deliveryStatus: DeliveryStatus
   deliveriesHeaders: Array<Header>
@@ -91,6 +96,7 @@ export const getOrderVM = (): GetOrderVM => {
       phone: customer.phone
     },
     deliveryAddress: {
+      ...getPickupNameVM(currentOrder),
       name: `${customer.firstname} ${customer.lastname}`.trimStart(),
       address: currentOrder.deliveryAddress.address,
       city: currentOrder.deliveryAddress.city,
@@ -107,10 +113,13 @@ export const getOrderVM = (): GetOrderVM => {
         trackingNumber: delivery.trackingNumber ?? '',
         weight: delivery.weight / 1000,
         status: delivery.status,
-        canMarkAsDelivered:
-          delivery.method.type === DeliveryType.ClickAndCollect,
+        canMarkAsDelivered: isCollectedAtPharmacyCounter(delivery.method),
         canGenerateLabel:
-          delivery.method.type === DeliveryType.Delivery &&
+          isShippedByCarrier(delivery.method) &&
+          delivery.status === DeliveryStatus.Prepared &&
+          !delivery.trackingNumber,
+        canAddTrackingNumber:
+          isShippedByCarrier(delivery.method) &&
           delivery.status === DeliveryStatus.Prepared &&
           !delivery.trackingNumber
       }

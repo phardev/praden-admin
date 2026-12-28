@@ -23,7 +23,15 @@ export const ROUTE_PERMISSION_MAP: Record<string, PermissionResource> = {
   '/promotion-codes/new': PermissionResource.PROMOTION_CODES,
   '/promotion-codes/edit': PermissionResource.PROMOTION_CODES,
   '/promotion-codes/get': PermissionResource.PROMOTION_CODES,
+  '/welcome-codes': PermissionResource.WELCOME_CODES,
+  '/welcome-codes/new': PermissionResource.WELCOME_CODES,
+  '/welcome-codes/edit': PermissionResource.WELCOME_CODES,
+  '/vouchers': PermissionResource.VOUCHERS,
+  '/vouchers/new': PermissionResource.VOUCHERS,
+  '/vouchers/edit': PermissionResource.VOUCHERS,
+  '/vouchers/get': PermissionResource.VOUCHERS,
   '/customers': PermissionResource.CUSTOMERS,
+  '/customers/carts': PermissionResource.CUSTOMERS,
   '/customers/new': PermissionResource.CUSTOMERS,
   '/customers/edit': PermissionResource.CUSTOMERS,
   '/customers/get': PermissionResource.CUSTOMERS,
@@ -34,13 +42,21 @@ export const ROUTE_PERMISSION_MAP: Record<string, PermissionResource> = {
   '/delivery-price-rules': PermissionResource.DELIVERY_PRICE_RULES,
   '/delivery-price-rules/new': PermissionResource.DELIVERY_PRICE_RULES,
   '/delivery-price-rules/edit': PermissionResource.DELIVERY_PRICE_RULES,
+  '/carriers': PermissionResource.CARRIERS,
   '/preparations': PermissionResource.PREPARATIONS,
   '/waitingPreparations': PermissionResource.PREPARATIONS,
   '/orders': PermissionResource.ORDERS,
+  '/orders/new': PermissionResource.ORDERS,
   '/shop-management': PermissionResource.SHOP_MANAGEMENT,
   '/shop-management/announcement-bar': PermissionResource.SHOP_MANAGEMENT,
   '/shop-management/category-order': PermissionResource.SHOP_MANAGEMENT,
   '/shop-management/pharmacist-selection': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/blog-posts': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/blog-posts/new': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/blog-posts/edit': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/content-pages': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/content-pages/new': PermissionResource.SHOP_MANAGEMENT,
+  '/shop-management/content-pages/edit': PermissionResource.SHOP_MANAGEMENT,
   '/shop-management/emergency-pharmacies': PermissionResource.SHOP_MANAGEMENT,
   '/shop-management/emergency-pharmacies/new':
     PermissionResource.SHOP_MANAGEMENT,
@@ -50,8 +66,10 @@ export const ROUTE_PERMISSION_MAP: Record<string, PermissionResource> = {
   '/banners/new': PermissionResource.BANNERS,
   '/banners/edit': PermissionResource.BANNERS,
   '/staff': PermissionResource.STAFF,
+  '/staff/statistics': PermissionResource.OPERATOR_STATISTICS,
   '/research': PermissionResource.RESEARCH,
-  '/loyalty': PermissionResource.LOYALTY
+  '/loyalty': PermissionResource.LOYALTY,
+  '/assistance': PermissionResource.ASSISTANCE
 } as const
 
 export const getRequiredPermission = (
@@ -115,18 +133,23 @@ export const getPermissionKey = (permission: PermissionResource): string => {
     [PermissionResource.CATEGORIES]: 'canAccessCategories',
     [PermissionResource.PROMOTIONS]: 'canAccessPromotions',
     [PermissionResource.PROMOTION_CODES]: 'canAccessPromotionCodes',
+    [PermissionResource.VOUCHERS]: 'canAccessVouchers',
+    [PermissionResource.WELCOME_CODES]: 'canAccessWelcomeCodes',
     [PermissionResource.CUSTOMERS]: 'canAccessCustomers',
     [PermissionResource.NEWSLETTER]: 'canAccessNewsletter',
     [PermissionResource.SUPPORT]: 'canAccessSupport',
     [PermissionResource.DELIVERIES]: 'canAccessDeliveries',
+    [PermissionResource.CARRIERS]: 'canAccessCarriers',
     [PermissionResource.PREPARATIONS]: 'canAccessPreparations',
     [PermissionResource.ORDERS]: 'canAccessOrders',
     [PermissionResource.BANNERS]: 'canAccessBanners',
     [PermissionResource.STAFF]: 'canAccessStaff',
+    [PermissionResource.OPERATOR_STATISTICS]: 'canAccessOperatorStatistics',
     [PermissionResource.RESEARCH]: 'canAccessResearch',
     [PermissionResource.SHOP_MANAGEMENT]: 'canAccessShopManagement',
     [PermissionResource.DELIVERY_PRICE_RULES]: 'canAccessDeliveryPriceRules',
-    [PermissionResource.LOYALTY]: 'canAccessLoyalty'
+    [PermissionResource.LOYALTY]: 'canAccessLoyalty',
+    [PermissionResource.ASSISTANCE]: 'canAccessAssistance'
   }
 
   return permissionMap[permission]

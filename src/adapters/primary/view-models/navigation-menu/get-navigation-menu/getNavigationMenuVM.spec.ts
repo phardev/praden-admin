@@ -70,6 +70,11 @@ describe('Get navigation menu VM', () => {
                 href: '/customers'
               },
               {
+                name: 'Paniers',
+                icon: 'mdi:cart-outline',
+                href: '/customers/carts'
+              },
+              {
                 name: 'Newsletter',
                 icon: 'mdi:email-newsletter',
                 href: '/newsletter-subscriptions'
@@ -151,6 +156,16 @@ describe('Get navigation menu VM', () => {
                 name: 'Codes promotion',
                 icon: 'ic:outline-discount',
                 href: '/promotion-codes'
+              },
+              {
+                name: 'Codes de bienvenue',
+                icon: 'mdi:hand-wave-outline',
+                href: '/welcome-codes'
+              },
+              {
+                name: "Bons d'achat",
+                icon: 'mdi:gift-outline',
+                href: '/vouchers'
               }
             ]
           },
@@ -161,6 +176,11 @@ describe('Get navigation menu VM', () => {
                 name: 'Clients',
                 icon: 'material-symbols:person-outline-rounded',
                 href: '/customers'
+              },
+              {
+                name: 'Paniers',
+                icon: 'mdi:cart-outline',
+                href: '/customers/carts'
               },
               {
                 name: 'Newsletter',
@@ -191,6 +211,11 @@ describe('Get navigation menu VM', () => {
                 name: 'Règles de prix',
                 icon: 'mdi:truck-delivery-outline',
                 href: '/delivery-price-rules'
+              },
+              {
+                name: 'Transporteurs',
+                icon: 'mdi:truck-outline',
+                href: '/carriers'
               }
             ]
           },
@@ -211,6 +236,16 @@ describe('Get navigation menu VM', () => {
                 name: 'Commandes',
                 icon: 'material-symbols:orders-outline',
                 href: '/orders'
+              }
+            ]
+          },
+          {
+            title: 'Assistance',
+            links: [
+              {
+                name: 'Mes demandes',
+                icon: 'heroicons:lifebuoy',
+                href: '/assistance'
               }
             ]
           },

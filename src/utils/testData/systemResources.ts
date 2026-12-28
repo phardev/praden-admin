@@ -7,6 +7,8 @@ export const systemResources = [
   PermissionResource.CATEGORIES,
   PermissionResource.PROMOTIONS,
   PermissionResource.PROMOTION_CODES,
+  PermissionResource.VOUCHERS,
+  PermissionResource.WELCOME_CODES,
   PermissionResource.CUSTOMERS,
   PermissionResource.NEWSLETTER,
   PermissionResource.SUPPORT,
@@ -17,5 +19,6 @@ export const systemResources = [
   PermissionResource.SHOP_MANAGEMENT,
   PermissionResource.BANNERS,
   PermissionResource.STAFF,
-  PermissionResource.RESEARCH
+  PermissionResource.RESEARCH,
+  PermissionResource.ASSISTANCE
 ]

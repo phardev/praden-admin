@@ -6,17 +6,32 @@
     },
     "ean13": {
       "required": "Le code EAN-13 est requis.",
-      "unique": "Le code EAN-13 existe déjà."
+      "unique": "Le code EAN-13 existe déjà.",
+      "incomplete": "13 chiffres attendus"
     },
     "priceWithoutTax": {
-      "required": "Le prix HT est requis."
+      "required": "Le prix HT est requis.",
+      "gte": "Le prix HT doit être supérieur ou égal à {min}."
     },
     "percentTaxRate": {
-      "required": "Le taux de TVA est requis."
+      "required": "Le taux de TVA est requis.",
+      "gte": "Le taux de TVA doit être supérieur ou égal à {min}."
     },
     "weight": {
       "required": "Le poids est requis.",
       "gt": "Le poids doit être supérieur à {min}."
+    },
+    "availableStock": {
+      "gte": "Le stock disponible doit être supérieur ou égal à {min}."
+    },
+    "minStockToSell": {
+      "gte": "Le stock minimum pour vendre en ligne doit être supérieur ou égal à {min}."
+    },
+    "maxQuantityForOrder": {
+      "gte": "La quantité limite pour une commande doit être supérieure ou égale à {min}."
+    },
+    "images": {
+      "file": "Une des images est vide ou illisible. Retirez-la et ajoutez-la à nouveau."
     }
   },
   "error": {
@@ -42,13 +57,30 @@
     "collapseAll": "Cacher tout",
     "active": "Actif",
     "inactive": "Inactif",
-    "sortBy": "Trier par {name}"
+    "sortBy": "Trier par {name}",
+    "period": {
+      "startDate": "Date de début",
+      "endDate": "Date de fin",
+      "selectDate": "Choisir une date",
+      "today": "Aujourd'hui",
+      "yesterday": "Hier",
+      "last7Days": "7 jours",
+      "last30Days": "30 jours",
+      "currentMonth": "Mois en cours"
+    }
   },
   "categories": {
     "status": {
       "label": "Statut",
       "active": "Activée",
       "inactive": "Désactivée"
+    },
+    "fields": {
+      "metaTitle": "Titre SEO",
+      "metaTitleHelp": "Titre affiché par Google, 200 caractères maximum. Laissé vide : « Nom de la catégorie - Catégorie ».",
+      "metaDescription": "Description SEO",
+      "metaDescriptionHelp": "Résumé affiché par Google, 320 caractères maximum. Laissé vide : le début de la description.",
+      "descriptionHelp": "Code HTML brut. Le nom de la catégorie est déjà le titre h1 de la page : commencez vos titres au h2. Les deux premières lignes de texte s'affichent en haut de la page, le texte complet sous les produits."
     }
   },
   "deliveryPriceRules": {
@@ -92,17 +124,290 @@
       "expired": "Expirée"
     }
   },
+  "carriers": {
+    "title": "Transporteurs",
+    "subtitle": "Tarifs de livraison par transporteur",
+    "loading": "Chargement des transporteurs...",
+    "empty": "Aucun transporteur configuré",
+    "noPriceRanges": "Aucun tarif configuré",
+    "methodsLabelSingular": "mode de livraison",
+    "methodsLabelPlural": "modes de livraison",
+    "fields": {
+      "weightRange": "Tranche de poids"
+    },
+    "types": {
+      "COLISSIMO": "Colissimo",
+      "DPD": "DPD",
+      "NONE": "Retrait en pharmacie"
+    }
+  },
   "customers": {
     "viewTitle": "Voir client",
     "editButton": "Editer client",
+    "deleteButton": "Supprimer le compte",
     "ordersHistory": "Historique des commandes",
-    "supportTickets": "Tickets de support"
+    "supportTickets": "Tickets de support",
+    "delete": {
+      "title": "Supprimer le compte",
+      "description": "Cette action est irréversible"
+    },
+    "notFound": "Client introuvable",
+    "filters": {
+      "button": "Filtres",
+      "lastOrderStartDate": "Dernière commande depuis le",
+      "lastOrderEndDate": "Dernière commande jusqu'au",
+      "clearLastOrderStartDate": "Effacer la date de début",
+      "clearLastOrderEndDate": "Effacer la date de fin",
+      "minOrdersCount": "Nombre de commandes minimum",
+      "maxOrdersCount": "Nombre de commandes maximum",
+      "newsletter": "Newsletter",
+      "newsletterAll": "Tous",
+      "newsletterSubscribed": "Abonnés",
+      "newsletterNotSubscribed": "Non abonnés"
+    },
+    "cart": {
+      "title": "Panier en cours",
+      "summary": "{count} article(s) · dernière activité le {date}",
+      "empty": "Panier vide",
+      "convert": "Transformer en commande",
+      "open": "Ouvrir le panier",
+      "noCode": "Aucun code",
+      "lineQuantity": "{quantity} × {price}",
+      "totals": {
+        "products": "Produits",
+        "delivery": "Livraison",
+        "promotionCodeDiscount": "Code promo",
+        "voucherDiscount": "Bon d'achat",
+        "total": "Total"
+      },
+      "promotionCode": {
+        "title": "Code promo",
+        "placeholder": "Saisir un code promo"
+      },
+      "voucher": {
+        "title": "Bon d'achat",
+        "placeholder": "Saisir un bon d'achat"
+      },
+      "apply": "Appliquer",
+      "remove": "Retirer",
+      "error": "Impossible de modifier le panier pour le moment.",
+      "errors": {
+        "notFound": "Le client n'a plus de panier",
+        "empty": "Le panier du client est vide",
+        "closed": "Le panier a déjà été commandé"
+      },
+      "codeApplied": "Appliqué : -{discount}",
+      "customerMessage": "Message du client",
+      "missingTitle": "Informations manquantes pour commander",
+      "activityTitle": "Activité",
+      "alerts": {
+        "PRODUCT_UNAVAILABLE": "Produit plus disponible",
+        "OUT_OF_STOCK": "Rupture de stock",
+        "NOT_ENOUGH_STOCK": "Stock insuffisant pour cette quantité",
+        "EXCEEDS_MAX_QUANTITY_FOR_ORDER": "Quantité maximale par commande dépassée",
+        "EXCEEDS_MEDICINE_LIMIT": "Limite de 5 unités par médicament dépassée"
+      },
+      "missing": {
+        "LINES": "Aucun produit",
+        "DELIVERY_METHOD": "Mode de livraison non choisi",
+        "PICKUP_POINT": "Point relais non choisi",
+        "PICKING_DATE": "Créneau de retrait non choisi",
+        "CONTACT": "Email et téléphone non renseignés",
+        "ADDRESSES": "Adresse non renseignée",
+        "BLOCKING_ALERTS": "Des produits signalés bloquent la commande",
+        "DELIVERY_METHOD_NOT_AVAILABLE_FOR_COUNTRY": "Mode de livraison non disponible pour le pays de l'adresse",
+        "NOTHING_TO_PAY": "Les réductions couvrent tout le panier : rien à payer"
+      },
+      "promotionCodeRejections": {
+        "NOT_FOUND": "Ce code promo n'existe pas.",
+        "NOT_STARTED": "Ce code promo n'est pas encore actif.",
+        "ENDED": "Ce code promo a expiré.",
+        "MAX_USAGE_REACHED": "Ce code promo a atteint son nombre maximal d'utilisations.",
+        "MAX_USAGE_PER_CUSTOMER_REACHED": "Le client a déjà utilisé ce code promo.",
+        "MINIMUM_AMOUNT_NOT_REACHED": "Il manque {missingAmount} pour atteindre le minimum de {minimumAmount} (hors médicaments et produits exclus des offres).",
+        "NO_ELIGIBLE_PRODUCT": "Aucun produit du panier n'est concerné par ce code.",
+        "DELIVERY_METHOD_REQUIRED": "Un mode de livraison doit être choisi pour ce code.",
+        "DELIVERY_METHOD_NOT_ALLOWED": "Ce code n'est pas valable pour le mode de livraison choisi.",
+        "PRODUCTS_NOT_ELIGIBLE_FOR_DELIVERY": "Le panier contient des produits exclus de cette offre de livraison (médicaments…).",
+        "MAX_WEIGHT_EXCEEDED": "Le panier dépasse le poids maximum de {maxWeight} kg pour ce code.",
+        "NO_AMOUNT_TO_DISCOUNT": "Ce code ne donne aucune réduction sur ce panier.",
+        "CUSTOMER_NOT_IDENTIFIED": "Le client doit être identifié pour utiliser ce code de bienvenue.",
+        "NOT_FIRST_ORDER": "Ce code de bienvenue est réservé à la première commande : le client a déjà payé une commande.",
+        "UNKNOWN": "Ce code promo ne peut pas être appliqué."
+      },
+      "voucherRejections": {
+        "NOT_FOUND": "Ce bon d'achat n'existe pas.",
+        "CUSTOMER_NOT_IDENTIFIED": "Le client doit être identifié pour utiliser ce bon.",
+        "BELONGS_TO_ANOTHER_CUSTOMER": "Ce bon d'achat appartient à un autre client.",
+        "ALREADY_USED": "Ce bon d'achat a déjà été utilisé.",
+        "EXPIRED": "Ce bon d'achat a expiré.",
+        "INSUFFICIENT_ELIGIBLE_AMOUNT": "Le montant éligible du panier est insuffisant pour ce bon.",
+        "UNKNOWN": "Ce bon d'achat ne peut pas être appliqué."
+      },
+      "actors": {
+        "customer": "Client",
+        "staff": "Pharmacie",
+        "system": "Système",
+        "guest": "Visiteur"
+      },
+      "events": {
+        "PRODUCT_ADDED": "Produit ajouté",
+        "QUANTITY_CHANGED": "Quantité modifiée",
+        "PRODUCT_REMOVED": "Produit retiré",
+        "CART_EMPTIED": "Panier vidé",
+        "DELIVERY_CHOSEN": "Mode de livraison choisi",
+        "CONTACT_AND_ADDRESSES_PROVIDED": "Coordonnées renseignées",
+        "PROMOTION_CODE_APPLIED": "Code promo {code} appliqué",
+        "PROMOTION_CODE_REJECTED": "Code promo {code} refusé",
+        "PROMOTION_CODE_REMOVED": "Code promo {code} retiré",
+        "VOUCHER_APPLIED": "Bon d'achat {code} appliqué",
+        "VOUCHER_REJECTED": "Bon d'achat {code} refusé",
+        "VOUCHER_REMOVED": "Bon d'achat {code} retiré",
+        "GUEST_CART_MERGED": "Panier de visiteur fusionné",
+        "ORDER_PLACED": "Commande passée",
+        "CART_CLOSED": "Panier fermé",
+        "REMINDER_SENT": "Relance envoyée"
+      }
+    }
   },
   "orders": {
     "supportTickets": "Tickets de support",
+    "create": {
+      "cta": "Créer une commande",
+      "title": "Créer une commande",
+      "success": "Commande créée",
+      "submit": "Créer la commande",
+      "payment": {
+        "title": "Paiement",
+        "alreadyPaid": "Paiement déjà encaissé",
+        "payOnPaymentPage": "Payer par carte via la page de paiement",
+        "sendPaymentLink": "Envoyer le lien de paiement au client par email",
+        "redirectNotice": "Après création, vous serez redirigé vers la page de paiement sécurisée pour saisir les informations de carte du client. La commande sera marquée payée à la validation du paiement.",
+        "paymentLinkNotice": "Un email contenant le lien de paiement sécurisé sera envoyé au client. La commande sera marquée payée dès que le client aura réglé."
+      },
+      "paymentLinkSent": "Commande créée, lien de paiement envoyé au client",
+      "sendConfirmationEmail": "Envoyer l'email de confirmation au client",
+      "maxQuantityAlert": "Certaines quantités dépassent le maximum autorisé par commande. Corrigez-les puis réessayez.",
+      "customer": {
+        "title": "Client",
+        "searchLabel": "Rechercher un client",
+        "searchPlaceholder": "Rechercher par nom, email",
+        "minimumSearch": "Saisissez au moins 3 caractères",
+        "noResults": "Aucun client trouvé",
+        "select": "Sélectionner",
+        "change": "Changer",
+        "loyaltyPoints": "{count} points de fidélité"
+      },
+      "products": {
+        "title": "Produits",
+        "searchLabel": "Rechercher un produit",
+        "searchPlaceholder": "Nom, EAN13 ou scan de code-barres",
+        "minimumSearch": "Saisissez au moins 3 caractères",
+        "noResults": "Aucun produit trouvé",
+        "add": "Ajouter",
+        "added": "Ajouté",
+        "stock": "Stock : {stock}",
+        "scanNotFound": "Aucun produit ne correspond au code scanné",
+        "scanAdded": "« {name} » ajouté à la commande",
+        "promo": "Promo",
+        "linesTitle": "Produits de la commande",
+        "maxQuantity": "Quantité max dépassée (max {max})",
+        "stockWarning": "Stock insuffisant ({stock} disponibles)",
+        "headers": {
+          "product": "Produit",
+          "unitPrice": "PU TTC",
+          "quantity": "Quantité",
+          "total": "Total TTC"
+        }
+      },
+      "delivery": {
+        "title": "Livraison",
+        "free": "Gratuit",
+        "relayNotAvailable": "Non disponible depuis l'admin",
+        "addProductsFirst": "Ajoutez d'abord des produits",
+        "notAvailableForCountry": "Indisponible pour ce pays",
+        "pickingDate": "Date de retrait",
+        "selectPickingDate": "Choisissez une date",
+        "relaySearch": {
+          "title": "Point relais",
+          "zip": "Code postal",
+          "city": "Ville",
+          "search": "Rechercher",
+          "selected": "Point relais sélectionné",
+          "noResult": "Aucun point relais trouvé pour cette adresse",
+          "choose": "Choisir un point relais",
+          "colissimoTitle": "Sélectionnez un point relais Colissimo"
+        },
+        "pickingHour": "Heure de retrait",
+        "selectPickingHour": "Choisissez une heure",
+        "noPickingHourLeft": "Plus de créneau disponible ce jour (3h de délai minimum), choisissez une autre date"
+      },
+      "addresses": {
+        "title": "Adresses",
+        "delivery": "Adresse de livraison",
+        "billing": "Adresse de facturation",
+        "sameBilling": "Adresse de facturation identique à la livraison",
+        "firstname": "Prénom",
+        "lastname": "Nom",
+        "address": "Adresse",
+        "appartement": "Complément d'adresse",
+        "zip": "Code postal",
+        "city": "Ville",
+        "country": "Pays"
+      },
+      "contact": {
+        "title": "Contact",
+        "email": "Email",
+        "phone": "Téléphone"
+      },
+      "summary": {
+        "title": "Récapitulatif",
+        "lines": "Articles ({count})",
+        "delivery": "Livraison",
+        "total": "Total TTC",
+        "voucher": "Bon d'achat {code}"
+      },
+      "blockers": {
+        "title": "Avant de créer la commande :",
+        "selectCustomer": "Sélectionnez un client",
+        "addProducts": "Ajoutez au moins un produit",
+        "fixQuantities": "Corrigez les quantités dépassant le maximum",
+        "selectDeliveryMethod": "Choisissez un mode de livraison",
+        "deliveryMethodUnavailable": "Le mode de livraison sélectionné n'est plus disponible, choisissez-en un autre",
+        "selectRelayPoint": "Sélectionnez un point relais",
+        "fillAddresses": "Complétez les adresses",
+        "fillContact": "Renseignez l'email et le téléphone de contact",
+        "selectPickingSlot": "Choisissez la date et l'heure de retrait"
+      },
+      "voucher": {
+        "title": "Bon d'achat",
+        "placeholder": "Code du bon d'achat",
+        "apply": "Appliquer",
+        "remove": "Retirer",
+        "disabledHint": "Choisissez un client, des produits et un mode de livraison pour appliquer un bon d'achat."
+      },
+      "promotionCode": {
+        "title": "Code promo du panier",
+        "remove": "Retirer",
+        "recalculated": "remise recalculée à la validation"
+      },
+      "customerMessage": "Message du client",
+      "fromCart": "Commande pré-remplie depuis le panier du client : vérifiez puis validez.",
+      "errors": {
+        "cartClosed": "Le client a commandé ce panier entre-temps. Rechargez sa fiche avant de recommencer.",
+        "cartNotOfCustomer": "Ce panier n'appartient pas au client choisi.",
+        "cartNotFound": "Le panier de ce client n'existe plus."
+      },
+      "unavailableProducts": "Produits du panier retirés car plus au catalogue : {names}"
+    },
     "deliveries": {
+      "pickupPoint": "Point relais",
       "generateLabel": "Générer l'étiquette",
       "generateLabelError": "Échec de la génération de l'étiquette.",
+      "addTrackingNumber": "Ajouter un n° de suivi",
+      "addTrackingNumberLabel": "Numéro de suivi",
+      "addTrackingNumberValidate": "Valider",
+      "addTrackingNumberError": "Échec de l'enregistrement du numéro de suivi.",
       "printLabelError": "Échec de l'impression de l'étiquette.",
       "downloadLabelError": "Échec du téléchargement de l'étiquette.",
       "carrierGenericError": "Aucun détail fourni par le transporteur. Vérifiez l'adresse et le point relais, puis réessayez.",
@@ -163,9 +468,9 @@
     "productStockDistribution": "Répartition des produits par stock disponible",
     "evolution": {
       "title": "Évolution par rapport à l'année précédente",
-      "titleSuffix": "Chiffre d'affaire",
       "salesLabel": "Ventes",
-      "turnoverLabel": "CA"
+      "turnoverLabel": "CA",
+      "ordersLabel": "Commandes"
     },
     "topProducts": {
       "title": "Produits les plus vendus",
@@ -185,6 +490,31 @@
       "adoptionRate": "Taux d'adoption newsletter",
       "subscribers": "Abonnés",
       "nonSubscribers": "Non-abonnés"
+    },
+    "cartStatistics": {
+      "title": "Paniers",
+      "created": "Paniers créés",
+      "guestShare": "dont {count} de visiteurs",
+      "abandonmentRate": "Taux d'abandon",
+      "breakdown": "{abandoned} abandonnés · {converted} convertis · {inProgress} en cours",
+      "conversionRate": "Taux de conversion",
+      "conversionHint": "paniers devenus commandes payées",
+      "abandonedValue": "CA non converti",
+      "averageAbandoned": "Panier abandonné moyen",
+      "averageAbandonedHint": "montant moyen d'un panier non converti",
+      "monthlyAbandonedValue": "CA non converti par mois",
+      "monthlyAbandoned": "Paniers abandonnés par mois",
+      "monthlyAbandonmentRate": "Taux d'abandon mensuel",
+      "abandonedCarts": "Paniers abandonnés",
+      "topAbandonedProducts": "Produits les plus abandonnés",
+      "noAbandonedProducts": "Aucun produit abandonné sur cette sélection",
+      "filenamePrefix": "produits-plus-abandonnes",
+      "headers": {
+        "product": "Produit",
+        "ean13": "EAN13",
+        "unitPriceWithTax": "Prix unitaire TTC",
+        "carts": "Paniers"
+      }
     }
   },
   "preparations": {
@@ -202,7 +532,8 @@
     "title": "Livraisons",
     "refresh": "Actualiser",
     "printSummary": "Imprimer récapitulatif",
-    "validateShipping": "Valider l'expédition"
+    "validateShipping": "Valider l'expédition",
+    "missingLabel": "Étiquette manquante"
   },
   "reminders": {
     "title": "Relances",
@@ -212,10 +543,19 @@
       "messagesSent": "messages envoyés",
       "ordersCreated": "commandes créées",
       "conversionRate": "taux de conversion"
+    },
+    "abandonedCart": {
+      "title": "Relances de panier abandonné",
+      "remindedCarts": "paniers relancés",
+      "orderedCarts": "commandes obtenues",
+      "conversionRate": "taux de conversion"
     }
   },
   "support": {
     "title": "Support Client",
+    "filters": {
+      "customerPlaceholder": "Rechercher un client (nom, email)"
+    },
     "tickets": {
       "new": "Nouveaux",
       "started": "En cours",
@@ -263,6 +603,36 @@
     "attachments": {
       "files": "Fichiers joints",
       "label": "Pièces jointes"
+    },
+    "create": {
+      "button": "Créer un ticket",
+      "title": "Créer un ticket pour un client",
+      "description": "Le client recevra un e-mail de confirmation et retrouvera ce ticket dans son espace SAV.",
+      "back": "Retour au support",
+      "optional": "Facultatif",
+      "fields": {
+        "customer": "Client",
+        "order": "Commande concernée",
+        "subject": "Sujet",
+        "description": "Description du problème"
+      },
+      "orderPlaceholder": "Choisir une commande",
+      "clearOrder": "Retirer la commande",
+      "noOrders": "Ce client n'a aucune commande",
+      "subjectPlaceholder": "Ex : Produit manquant dans le colis",
+      "descriptionPlaceholder": "Décrivez le problème signalé par le client...",
+      "removeAttachment": "Retirer la pièce jointe",
+      "validate": "Créer le ticket",
+      "success": "Ticket créé",
+      "error": "Le ticket n'a pas pu être créé. Veuillez réessayer.",
+      "ordersError": "Les commandes du client n'ont pas pu être chargées",
+      "hints": {
+        "selectCustomer": "Sélectionnez un client",
+        "subjectRequired": "Saisissez un sujet",
+        "subjectTooLong": "Le sujet ne doit pas dépasser 200 caractères",
+        "descriptionRequired": "Décrivez le problème",
+        "descriptionTooLong": "La description ne doit pas dépasser 2000 caractères"
+      }
     },
     "modal": {
       "reply": {
@@ -362,6 +732,39 @@
       "role": {
         "label": "Rôle"
       }
+    },
+    "statistics": {
+      "title": "Statistiques opérateurs",
+      "operators": "Opérateurs",
+      "team": "Toute l'équipe",
+      "evolution": "Évolution — {name}",
+      "showData": "Voir les données",
+      "noData": "Aucune préparation validée sur cette période.",
+      "dataAvailableFrom": "Les statistiques opérateurs sont disponibles à partir du 27/04/2026.",
+      "inactiveStaff": "Sans activité sur la période : {count}",
+      "chartAriaLabel": "Courbe des {metric} par jour pour {name}, du {period}",
+      "kpi": {
+        "ordersPerDay": "Commandes / jour travaillé",
+        "linesPerDay": "Lignes / jour travaillé",
+        "boxesPerDay": "Boîtes / jour travaillé",
+        "total": "{total} au total"
+      },
+      "metric": {
+        "legend": "Métrique affichée",
+        "orders": "Commandes",
+        "lines": "Lignes",
+        "boxes": "Boîtes"
+      },
+      "table": {
+        "select": "Sélectionner l'opérateur",
+        "operator": "Opérateur",
+        "activeDays": "Jours travaillés",
+        "day": "Jour",
+        "orders": "Commandes",
+        "lines": "Lignes",
+        "boxes": "Boîtes",
+        "perDay": "{value} / jour"
+      }
     }
   },
   "roles": {
@@ -416,7 +819,24 @@
     }
   },
   "newsletter": {
-    "exportButton": "Exporter la newsletter"
+    "exportButton": "Exporter la newsletter",
+    "unsubscriptionImport": {
+      "button": "Désabonner depuis un fichier",
+      "title": "Désabonner depuis un fichier",
+      "found": "adresse trouvée dans {fileName} | adresses trouvées dans {fileName}",
+      "others": "et {count} autre | et {count} autres",
+      "noEmail": "Ce fichier ne contient aucune adresse e-mail.",
+      "columnLabel": "Colonne utilisée",
+      "columnOption": "{name} ({count})",
+      "columnWithoutName": "Colonne {position}",
+      "confirm": "Désabonner {count} adresse | Désabonner {count} adresses",
+      "cancel": "Annuler",
+      "done": "Terminer",
+      "progress": "{processed} sur {total}",
+      "unsubscribed": "Aucune personne désabonnée | personne désabonnée | personnes désabonnées",
+      "notSubscribed": "{count} adresse n’était pas abonnée | {count} adresses n’étaient pas abonnées",
+      "error": "Le désabonnement s’est arrêté en cours de route. Relancez-le pour le terminer."
+    }
   },
   "permissions": {
     "permission": "Permission",
@@ -436,11 +856,13 @@
       "customers": "Clients",
       "newsletter": "Newsletter",
       "support": "SAV",
+      "assistance": "Assistance",
       "deliveries": "Livraisons",
       "preparations": "Préparations",
       "orders": "Commandes",
       "banners": "Bannières",
       "staff": "Équipe",
+      "operator-statistics": "Statistiques opérateurs",
       "research": "Recherche",
       "invoices": "Factures",
       "locations": "Emplacements",
@@ -449,7 +871,9 @@
       "carriers": "Transporteurs",
       "roles": "Rôles et permissions",
       "shop-management": "Gestion boutique",
-      "loyalty": "Fidélité"
+      "loyalty": "Fidélité",
+      "vouchers": "Bons d'achat",
+      "welcome-codes": "Codes de bienvenue"
     }
   },
   "promotionCode": {
@@ -498,14 +922,49 @@
       "announcementBarCard": "Barre d'annonce",
       "categoryOrderCard": "Ordre des catégories",
       "pharmacistSelectionCard": "Sélection du pharmacien",
-      "emergencyPharmaciesCard": "Pharmacies de garde"
+      "emergencyPharmaciesCard": "Pharmacies de garde",
+      "contentPagesCard": "Pages éditoriales",
+      "blogPostsCard": "Blog"
     },
     "announcementBar": {
       "title": "Barres d'annonce",
       "text": "Texte de l'annonce",
       "isActive": "Annonce active",
-      "active": "Active",
-      "inactive": "Inactive",
+      "displayedNow": "Affichée maintenant sur le site",
+      "noneDisplayed": "Aucune barre n'est affichée sur le site en ce moment",
+      "upcoming": "Programmées",
+      "noUpcoming": "Aucune barre programmée",
+      "ended": "Terminées ({count})",
+      "maskedBy": "Masquée par « {text} »",
+      "maskedByUntil": "Masquée par « {text} » jusqu'au {endDate}",
+      "timeline": {
+        "title": "Planning des 3 prochains mois",
+        "description": "Ce que verront les clients jour après jour. Cliquez sur une période pour modifier la barre.",
+        "site": "Sur le site",
+        "today": "Aujourd'hui",
+        "gap": "Aucune barre",
+        "gapTitle": "Aucune barre sur le site du {startLabel} au {endLabel}",
+        "gapLegend": "Aucune barre sur le site",
+        "segmentTitle": "{text} : {state} du {start} au {end}",
+        "changesTitle": "Prochains changements sur le site",
+        "noChanges": "Aucun changement prévu d'ici 3 mois",
+        "state": {
+          "DISPLAYED": "Affichée",
+          "MASKED": "Masquée",
+          "PAUSED": "En pause"
+        }
+      },
+      "impact": {
+        "replaces": "Du {startLabel} au {endLabel}, cette barre remplacera « {text} ».",
+        "maskedBy": "Du {startLabel} au {endLabel}, elle sera masquée par « {text} »."
+      },
+      "status": {
+        "DISPLAYED": "Affichée",
+        "MASKED": "Masquée",
+        "SCHEDULED": "Programmée",
+        "PAUSED": "En pause",
+        "ENDED": "Terminée"
+      },
       "startDate": "Date de début",
       "endDate": "Date de fin",
       "from": "Du",
@@ -583,6 +1042,174 @@
       "deleteSuccess": "Pharmacie de garde supprimée",
       "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cette pharmacie de garde ?",
       "groupedByDate": "Pharmacies par date"
+    },
+    "contentPages": {
+      "title": "Pages éditoriales",
+      "description": "Créez, modifiez et ordonnez les pages du site",
+      "lastUpdated": {
+        "staff": "Modifiée le {date} par {author}",
+        "system": "Modifiée le {date} lors de l'installation",
+        "unknown": "Modifiée le {date} par un utilisateur supprimé"
+      },
+      "save": "Enregistrer",
+      "fields": {
+        "title": "Titre de la page",
+        "titleHelp": "Affiché dans l'onglet du navigateur et les résultats Google. Le titre visible en haut de la page se modifie dans le contenu HTML (balise h1).",
+        "metaDescription": "Description SEO",
+        "metaDescriptionHelp": "{count}/320 caractères. Affichée dans les résultats Google.",
+        "html": "Contenu HTML",
+        "htmlHelp": "Code HTML brut, titre h1 inclus. Les balises courantes (h1, h2, h3, p, ul, li, a, strong, table) sont mises en forme automatiquement par le site. La mise en page propre à cette page est définie dans le bloc « style » en tête du contenu : modifiez-la ici.",
+        "name": "Nom de la page",
+        "nameHelp": "Nom court affiché dans le pied de page du site et dans cette liste.",
+        "slug": "Adresse de la page",
+        "slugHelp": "La page sera publiée à l'adresse {url} — elle ne pourra plus être modifiée ensuite, car la changer casserait les liens et le référencement.",
+        "slugLocked": "Adresse de la page : {url}. Elle ne se modifie pas, car la changer casserait les liens et le référencement.",
+        "slugInvalid": "Uniquement des minuscules, des chiffres et des tirets.",
+        "slugPlaceholder": "livraison-et-retours",
+        "status": "Statut",
+        "statusHelp": "Un brouillon n'est visible ni à son adresse ni dans le pied de page du site.",
+        "statusMandatoryHelp": "Une page obligatoire reste toujours publiée.",
+        "footerSection": "Colonne du pied de page",
+        "footerSectionHelp": "La page est ajoutée en fin de colonne. Sa position se règle dans l'onglet « Ordre du pied de page ».",
+        "footerSectionMandatoryHelp": "Une page obligatoire reste toujours dans le pied de page. Vous pouvez la changer de colonne."
+      },
+      "preview": {
+        "title": "Aperçu",
+        "show": "Afficher",
+        "hide": "Masquer",
+        "disclaimer": "Aperçu indicatif de la structure. Le rendu final peut légèrement différer sur la boutique."
+      },
+      "updateSuccess": "Page mise à jour avec succès",
+      "updateError": "Erreur lors de la mise à jour de la page",
+      "list": {
+        "page": "Page",
+        "lastUpdate": "Dernière modification",
+        "edit": "Éditer",
+        "empty": "Aucune page éditoriale",
+        "status": "Statut",
+        "delete": "Supprimer"
+      },
+      "viewOnline": "Voir la page en ligne",
+      "leavePageConfirm": "Vous avez des modifications non enregistrées. Voulez-vous vraiment quitter cette page ?",
+      "create": "Nouvelle page",
+      "createTitle": "Nouvelle page",
+      "tabs": {
+        "pages": "Pages",
+        "footer": "Ordre du pied de page"
+      },
+      "status": {
+        "DRAFT": "Brouillon",
+        "PUBLISHED": "Publiée"
+      },
+      "mandatory": "Obligatoire",
+      "mandatoryHelp": "Page obligatoire : elle ne peut être ni supprimée, ni dépubliée, ni retirée du pied de page.",
+      "footer": {
+        "help": "Glissez les liens pour régler leur ordre dans chaque colonne du pied de page. Pour changer une page de colonne, modifiez la page.",
+        "sections": {
+          "NONE": "Aucune (hors pied de page)",
+          "PHARMACY": "La pharmacie",
+          "LEGAL": "Informations légales"
+        },
+        "system": {
+          "pharmacie-de-garde": "Pharmacie de garde",
+          "materiel-medical": "Matériel médical",
+          "contact": "Contactez-nous",
+          "cookie-settings": "Gérer mes cookies"
+        },
+        "systemLocked": "Lien du site : il peut être déplacé mais pas retiré.",
+        "draft": "Brouillon : absent du site tant que la page n'est pas publiée.",
+        "empty": "Aucun lien dans cette colonne",
+        "reorderError": "L'ordre n'a pas pu être enregistré"
+      },
+      "delete": {
+        "title": "Supprimer la page",
+        "confirm": "La page sera définitivement supprimée et retirée du pied de page. Son adresse renverra une erreur 404 aux visiteurs et à Google.",
+        "success": "La page a été supprimée",
+        "error": "La page n'a pas pu être supprimée"
+      },
+      "createSuccess": "La page a été créée",
+      "createError": "La page n'a pas pu être créée",
+      "slugAlreadyUsed": "Une page utilise déjà cette adresse",
+      "slugReserved": "Cette adresse est réservée par le site, choisissez-en une autre"
+    },
+    "blogPosts": {
+      "title": "Blog",
+      "description": "Rédigez les articles du blog et choisissez ceux mis en avant sur la page d'accueil",
+      "create": "Nouvel article",
+      "editTitle": "Modifier l'article",
+      "createTitle": "Nouvel article",
+      "viewOnline": "Voir en ligne",
+      "save": "Enregistrer",
+      "status": {
+        "DRAFT": "Brouillon",
+        "PUBLISHED": "Publié"
+      },
+      "publish": "Publier",
+      "unpublish": "Repasser en brouillon",
+      "publishSuccess": "L'article est en ligne",
+      "unpublishSuccess": "L'article est repassé en brouillon",
+      "lastUpdated": {
+        "staff": "Modifié le {date} par {author}",
+        "system": "Modifié le {date} lors de la reprise",
+        "unknown": "Modifié le {date} par un utilisateur supprimé"
+      },
+      "publishedOn": "Publié le {date}",
+      "highlights": {
+        "title": "À la une sur la page d'accueil",
+        "description": "Glissez les articles pour choisir leur ordre dans le bloc de la page d'accueil. Chaque déplacement est enregistré aussitôt.",
+        "empty": "Aucun article à la une : le bloc blog n'apparaît pas sur la page d'accueil.",
+        "add": "Mettre à la une",
+        "remove": "Retirer de la une",
+        "draftWarning": "En brouillon, donc absent de la page d'accueil",
+        "updateSuccess": "Ordre de la une enregistré",
+        "updateError": "L'ordre de la une n'a pas pu être enregistré"
+      },
+      "list": {
+        "otherArticles": "Tous les articles",
+        "empty": "Aucun article pour le moment",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "delete": {
+        "title": "Supprimer l'article",
+        "confirm": "L'article sera définitivement supprimé et son adresse renverra une erreur 404 aux visiteurs et à Google.",
+        "success": "L'article a été supprimé",
+        "error": "L'article n'a pas pu être supprimé"
+      },
+      "fields": {
+        "title": "Titre de l'article",
+        "titleHelp": "Affiché sur les cartes du blog et dans l'onglet du navigateur. Le titre visible en haut de l'article se modifie dans le contenu HTML (balise h1).",
+        "slug": "Adresse de la page",
+        "slugHelp": "L'article sera publié à l'adresse {url} — elle ne pourra plus être modifiée ensuite, car la changer casserait les liens et le référencement.",
+        "slugLocked": "L'article est publié à l'adresse {url}. L'adresse d'un article publié ne se modifie pas.",
+        "slugInvalid": "Uniquement des minuscules, des chiffres et des tirets.",
+        "metaTitle": "Titre SEO",
+        "metaTitleHelp": "Optionnel. S'il est vide, le titre de l'article est utilisé dans les résultats Google.",
+        "metaDescription": "Description SEO",
+        "metaDescriptionHelp": "{count}/320 caractères. Affichée dans les résultats Google.",
+        "image": "Image de couverture",
+        "imageHelp": "Collez l'adresse d'une image ou importez un fichier. Elle illustre les cartes du blog et de la page d'accueil.",
+        "imageUrl": "Adresse de l'image",
+        "imageUpload": "Importer un fichier",
+        "imageReplace": "Remplacer le fichier",
+        "imageMissing": "Image introuvable à cette adresse",
+        "publishedAt": "Date de publication",
+        "publishedAtHelp": "Affichée sur l'article et utilisée pour classer le blog du plus récent au plus ancien.",
+        "tags": "Tags",
+        "tagsHelp": "Affichés en bas de l'article. Tapez un tag puis validez avec Entrée.",
+        "tagsPlaceholder": "Ajouter un tag",
+        "status": "Statut",
+        "statusHelp": "Un brouillon n'est visible ni sur le blog ni sur la page d'accueil.",
+        "html": "Contenu de l'article",
+        "htmlHelp": "Code HTML brut, titre h1 inclus. Les balises courantes (h1, h2, h3, p, ul, li, a, strong) sont mises en forme automatiquement par le site.",
+        "slugPlaceholder": "bien-choisir-sa-creme-solaire"
+      },
+      "createSuccess": "L'article a été créé en brouillon",
+      "createError": "L'article n'a pas pu être créé",
+      "updateSuccess": "L'article a été enregistré",
+      "updateError": "L'article n'a pas pu être enregistré",
+      "slugAlreadyUsed": "Un article utilise déjà cette adresse",
+      "leavePageConfirm": "Des modifications ne sont pas enregistrées. Quitter la page ?"
     }
   },
   "loyalty": {
@@ -596,23 +1223,15 @@
       "earningRulePreview": "Aperçu",
       "earningRuleExample": "Commande de {amount} € → {points} point(s)",
       "save": "Enregistrer",
-      "saved": "Configuration enregistrée",
-      "redemptionRule": "Règle d'utilisation",
-      "redemptionRulePrefix": "Le client obtient",
-      "redemptionRuleEuros": "€ de réduction pour",
-      "redemptionRuleSuffix": "point(s)",
-      "redemptionRulePreview": "Aperçu",
-      "redemptionRuleExample": "{points} points = {euros} € de réduction"
+      "saved": "Configuration enregistrée"
     },
     "multipliers": {
-      "title": "Multiplicateurs de gain",
-      "description": "Multipliez les points gagnés pendant une période donnée.",
+      "title": "Périodes multiplicatrices",
       "startDate": "Date de début",
       "endDate": "Date de fin",
       "multiplier": "Multiplicateur",
       "create": "Créer une période",
       "delete": "Supprimer",
-      "status": "Statut",
       "noMultipliers": "Aucune période multiplicatrice",
       "active": "Actif",
       "expired": "Expiré",
@@ -625,7 +1244,6 @@
       "credit": "Créditer des points",
       "earned": "Gagné",
       "manualCredit": "Crédit manuel",
-      "redeemed": "Utilisé",
       "date": "Date",
       "type": "Type",
       "pointsLabel": "Points",
@@ -642,6 +1260,353 @@
       },
       "creditSuccess": "Points crédités avec succès",
       "creditError": "Erreur lors du crédit des points"
+    }
+  },
+  "assistance": {
+    "title": "Mes demandes",
+    "report": "Signaler un problème",
+    "tabs": {
+      "open": "En cours",
+      "resolved": "Résolues"
+    },
+    "columns": {
+      "reference": "N°",
+      "subject": "Concerne",
+      "title": "Problème",
+      "author": "Par",
+      "status": "Statut",
+      "lastActivity": "Dernière activité"
+    },
+    "empty": {
+      "open": "Aucune demande en cours.",
+      "resolved": "Aucune demande résolue.",
+      "loadFailed": "Impossible de charger vos demandes.",
+      "retry": "Réessayer"
+    },
+    "status": {
+      "received": "Reçue",
+      "in_progress": "Prise en charge",
+      "waiting_for_your_answer": "En attente de votre réponse",
+      "on_hold": "En attente",
+      "resolved": "Résolue",
+      "cancelled": "Annulée"
+    },
+    "category": {
+      "order": "Commande",
+      "product": "Produit",
+      "delivery": "Livraison / étiquette",
+      "customer": "Client",
+      "other": "Autre"
+    },
+    "categoryShort": {
+      "order": "Commande",
+      "product": "Produit",
+      "delivery": "Livraison",
+      "customer": "Client",
+      "other": "Autre"
+    },
+    "time": {
+      "justNow": "à l'instant",
+      "minutesAgo": "il y a {n} min",
+      "hoursAgo": "il y a {n} h",
+      "today": "{time}",
+      "yesterday": "hier, {time}",
+      "date": "{date}",
+      "dateTime": "{date}, {time}"
+    },
+    "size": {
+      "bytes": "{n} o",
+      "kilo": "{n} Ko",
+      "mega": "{n} Mo"
+    },
+    "panel": {
+      "title": "Signaler un problème",
+      "close": "Fermer",
+      "subject": "Concerne",
+      "which": {
+        "order": "Quelle commande ?",
+        "delivery": "Quelle commande ?",
+        "product": "Quel produit ?",
+        "customer": "Quel client ?"
+      },
+      "searchPlaceholder": {
+        "order": "Nom du client, e-mail…",
+        "product": "Nom du produit, EAN…",
+        "customer": "Nom, e-mail…"
+      },
+      "minimumSearch": "Saisissez au moins 3 caractères",
+      "noResults": "Aucun résultat",
+      "change": "Changer",
+      "description": "Que se passe-t-il ?",
+      "descriptionPlaceholder": "Ex. : le client dit avoir payé mais la commande est toujours en attente de paiement.",
+      "descriptionHint": "Décrivez ce que vous avez fait et ce qui s'est passé.",
+      "screenshot": "Capture d'écran",
+      "optional": "(facultatif)",
+      "dropzone": {
+        "paste": "Coller (Ctrl+V)",
+        "dragOr": ", glisser ou ",
+        "choose": "choisir un fichier"
+      },
+      "attachmentErrors": {
+        "tooMany": "5 images maximum.",
+        "notImage": "Seules les images sont acceptées.",
+        "tooLarge": "Chaque image doit faire moins de 10 Mo."
+      },
+      "removeAttachment": "Retirer la pièce jointe",
+      "submit": "Envoyer la demande",
+      "footerHint": "Vous retrouverez votre demande dans",
+      "footerLink": "Mes demandes",
+      "submitFailed": "L'envoi a échoué. Votre saisie est conservée, réessayez.",
+      "toast": {
+        "title": "Demande #{reference} envoyée",
+        "description": "Phardev a été prévenu. Suivez son avancement dans Mes demandes.",
+        "action": "Voir la demande"
+      }
+    },
+    "details": {
+      "back": "Retour à mes demandes",
+      "openPage": {
+        "order": "Ouvrir la page commande",
+        "product": "Ouvrir la page produit",
+        "customer": "Ouvrir la page client"
+      },
+      "resolve": "C'est résolu",
+      "steps": {
+        "received": "Reçue",
+        "inProgress": "Prise en charge",
+        "resolved": "Résolue",
+        "cancelled": "Annulée"
+      },
+      "phardev": "Phardev",
+      "replyPlaceholder": "Répondre à {name}…",
+      "replyPlaceholderDefault": "Votre réponse…",
+      "send": "Envoyer",
+      "attach": "Joindre une image",
+      "openImage": "Ouvrir l'image",
+      "closedNotice": "Cette demande est close. Pour un nouveau problème, créez une nouvelle demande.",
+      "notFound": "Cette demande n'existe pas.",
+      "sendFailed": "L'envoi a échoué, réessayez.",
+      "resolveFailed": "Impossible de marquer la demande comme résolue, réessayez.",
+      "resolvedToast": "Demande #{reference} marquée comme résolue"
+    }
+  },
+  "products": {
+    "form": {
+      "createError": "Le produit n’a pas pu être créé.",
+      "editError": "Le produit n’a pas pu être enregistré."
+    },
+    "csvImport": {
+      "button": "Importer depuis CSV",
+      "loading": "Import en cours...",
+      "added": "{count} produit(s) ajouté(s)",
+      "ineligible": "{count} produit(s) non éligible(s) aux promotions",
+      "notFound": "{count} code(s) EAN13 non trouvé(s)",
+      "error": "Une erreur est survenue lors de l’import"
+    }
+  },
+  "voucher": {
+    "listTitle": "Bons d'achat",
+    "createTitle": "Créer un bon d'achat",
+    "viewTitle": "Voir le bon d'achat",
+    "createButton": "Créer un bon d'achat",
+    "validate": "Valider",
+    "seeOrder": "Voir la commande associée",
+    "fields": {
+      "customer": "Client",
+      "code": "Code",
+      "amount": "Montant (€)",
+      "expirationDate": "Date d'expiration",
+      "status": "Statut"
+    },
+    "tabs": {
+      "unused": "Non utilisés",
+      "used": "Utilisés"
+    },
+    "status": {
+      "unused": "Non utilisé",
+      "used": "Utilisé le {date}",
+      "expired": "Expiré le {date}"
+    },
+    "editTitle": "Modifier le bon d'achat",
+    "editButton": "Éditer",
+    "deleteButton": "Supprimer",
+    "deleteConfirm": "Supprimer définitivement ce bon d'achat ?",
+    "headers": {
+      "code": "Code",
+      "customer": "Client",
+      "amount": "Montant",
+      "expirationDate": "Date d'expiration",
+      "usedAt": "Date d'utilisation"
+    },
+    "hints": {
+      "selectCustomer": "Sélectionnez un client.",
+      "amountMustBePositive": "Le montant doit être supérieur à 0 €."
+    },
+    "selectExpirationDate": "Sans date d'expiration",
+    "clearExpirationDate": "Retirer la date d'expiration",
+    "noExpirationDate": "Aucune",
+    "createSuccess": "Bon d'achat créé",
+    "editSuccess": "Bon d'achat modifié",
+    "deleteSuccess": "Bon d'achat supprimé",
+    "orderLine": "Bon d'achat {code}",
+    "printLine": "Bon d'achat : {code}",
+    "errors": {
+      "notFound": "Ce bon d'achat n'existe pas.",
+      "codeAlreadyExists": "Ce code est déjà utilisé par un autre bon d'achat.",
+      "alreadyUsed": "Ce bon d'achat a déjà été utilisé : il ne peut plus être modifié ni supprimé.",
+      "attachedToOrder": "Ce bon d'achat est rattaché à une commande : il ne peut plus être modifié ni supprimé.",
+      "invalidAmount": "Le montant doit être supérieur à 0 €.",
+      "expirationInThePast": "La date d'expiration ne peut pas être dans le passé.",
+      "customerNotFound": "Ce client n'existe pas.",
+      "promotionCodeCannotBeApplied": "Le code promotion ne peut pas être appliqué.",
+      "cannotBeApplied": {
+        "customerNotIdentified": "Le client doit être identifié pour utiliser un bon d'achat.",
+        "belongsToAnotherCustomer": "Ce bon d'achat appartient à un autre client.",
+        "alreadyUsed": "Ce bon d'achat a déjà été utilisé.",
+        "expired": "Ce bon d'achat a expiré.",
+        "insufficientEligibleAmount": "Le montant éligible de la commande doit dépasser celui du bon d'achat.",
+        "unknown": "Ce bon d'achat ne peut pas être appliqué."
+      }
+    }
+  },
+  "carts": {
+    "title": "Paniers",
+    "abandonmentRule": "Un panier est abandonné après 24 h sans activité.",
+    "tabs": {
+      "ALL": "Tous",
+      "OPEN": "Ouverts",
+      "ABANDONED": "Abandonnés",
+      "CLOSED": "Fermés"
+    },
+    "headers": {
+      "customer": "Client",
+      "total": "Total",
+      "quantity": "Articles",
+      "lastActivity": "Dernière activité",
+      "status": "Statut",
+      "rejectedCode": "Dernier code refusé"
+    },
+    "guest": "Visiteur",
+    "status": {
+      "OPEN": "Ouvert",
+      "ABANDONED": "Abandonné",
+      "CLOSED": "Fermé"
+    },
+    "loadError": "Impossible de charger les paniers.",
+    "filters": {
+      "customerPlaceholder": "Rechercher un client (nom, email)",
+      "ean13Placeholder": "Rechercher un article (EAN13)"
+    },
+    "detail": {
+      "back": "Retour aux paniers",
+      "customerTitle": "Panier de {name}",
+      "guestTitle": "Panier visiteur",
+      "lastActivity": "Dernière activité le {date}",
+      "customerLink": "Voir la fiche client",
+      "anonymous": "Aucune coordonnée · panier anonyme",
+      "viewOrder": "Voir la commande",
+      "readinessTitle": "Pour commander",
+      "readiness": {
+        "DELIVERY_METHOD": "Mode de livraison",
+        "PICKUP_POINT": "Point relais",
+        "PICKING_DATE": "Créneau de retrait",
+        "CONTACT": "Coordonnées",
+        "ADDRESSES": "Adresse",
+        "BLOCKING_ALERTS": "Produits signalés à régler",
+        "DELIVERY_METHOD_NOT_AVAILABLE_FOR_COUNTRY": "Livraison disponible pour le pays",
+        "NOTHING_TO_PAY": "Montant à payer"
+      },
+      "codesTitle": "Codes",
+      "deliveryTitle": "Livraison",
+      "pickupPoint": "Point relais : {name}",
+      "notFound": "Ce panier n'existe pas.",
+      "loadError": "Impossible de charger le panier."
+    }
+  },
+  "discountCode": {
+    "errors": {
+      "takenByWelcomeCode": "Ce code est déjà utilisé par un code de bienvenue. Choisissez un autre code.",
+      "takenByPromotionCode": "Ce code est déjà utilisé par un code promotion. Choisissez un autre code."
+    }
+  },
+  "welcomeCode": {
+    "listTitle": "Codes de bienvenue",
+    "listDescription": "Le code de bienvenue est envoyé dans le mail d'inscription. Il est réservé aux clients connectés qui n'ont encore payé aucune commande.",
+    "createButton": "Créer un code de bienvenue",
+    "createTitle": "Créer un code de bienvenue",
+    "editTitle": "Modifier le code de bienvenue",
+    "formDescription": "Le code démarré le plus récemment est celui envoyé dans le mail d'inscription. Un code remplacé reste utilisable jusqu'à sa date de fin.",
+    "sentNow": "Code envoyé dans le mail d'inscription",
+    "noneSent": "Aucun code n'est envoyé en ce moment : le mail d'inscription part sans code.",
+    "allCodes": "Tous les codes",
+    "fromMinimumAmount": "dès {amount} d'achat",
+    "noConversionRate": "—",
+    "edit": "Modifier",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "validate": "Valider",
+    "selectDate": "Choisir une date",
+    "clearDate": "Retirer la date",
+    "allDeliveryMethods": "Tous les modes de livraison",
+    "createSuccess": "Code de bienvenue créé",
+    "editSuccess": "Code de bienvenue modifié",
+    "enableSuccess": "Code de bienvenue activé",
+    "disableSuccess": "Code de bienvenue désactivé",
+    "headers": {
+      "code": "Code",
+      "discount": "Remise",
+      "minimumAmount": "Minimum d'achat",
+      "period": "Période",
+      "status": "Statut",
+      "sentCount": "Envoyés",
+      "usedCount": "Utilisés",
+      "conversionRate": "Conversion",
+      "actions": "Actions"
+    },
+    "fields": {
+      "code": "Code",
+      "amount": "Valeur de la remise",
+      "minimumAmount": "Montant minimum de la commande, hors médicaments et produits non éligibles aux promotions (€)",
+      "deliveryMethods": "Modes de livraison",
+      "maxWeight": "Poids maximum de la commande (kg)",
+      "startDate": "Date de début",
+      "endDate": "Date de fin"
+    },
+    "types": {
+      "FIXED": "Euros",
+      "PERCENTAGE": "Pourcentage"
+    },
+    "scopes": {
+      "PRODUCTS": "Produits",
+      "DELIVERY": "Livraison"
+    },
+    "discount": {
+      "products": "{reduction} sur les produits",
+      "delivery": "{reduction} sur la livraison",
+      "freeDelivery": "Livraison offerte"
+    },
+    "period": {
+      "between": "Du {start} au {end}",
+      "from": "À partir du {start}",
+      "until": "Jusqu'au {end}",
+      "unlimited": "Sans limite"
+    },
+    "status": {
+      "SENT": "Envoyé dans le mail",
+      "USABLE": "Utilisable",
+      "SCHEDULED": "Programmé",
+      "ENDED": "Terminé",
+      "DISABLED": "Désactivé"
+    },
+    "hints": {
+      "codeRequired": "Saisissez un code.",
+      "amountMustBePositive": "La remise doit être supérieure à 0.",
+      "percentageTooHigh": "Le pourcentage ne peut pas dépasser 100 %.",
+      "endDateMustFollowStartDate": "La date de fin doit être après la date de début."
+    },
+    "errors": {
+      "invalid": "Ce code de bienvenue n'est pas valide. Vérifiez le code, la remise et les dates.",
+      "notFound": "Ce code de bienvenue n'existe pas."
     }
   }
 }

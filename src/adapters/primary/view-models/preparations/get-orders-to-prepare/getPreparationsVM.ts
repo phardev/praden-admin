@@ -1,6 +1,7 @@
 import { TableVM } from '@adapters/primary/view-models/invoices/get-invoice/getInvoiceVM'
 import {
-  DeliveryType,
+  isCollectedAtPharmacyCounter,
+  isShippedByCarrier,
   MessageContent,
   Order,
   OrderLine,
@@ -33,6 +34,8 @@ export interface Header {
 interface GetPreparationsGroupVM {
   count: number
   canSelect: boolean
+  startsPreparation?: boolean
+  confirmLabel?: string
   table: TableVM<GetPreparationsItemVM>
 }
 
@@ -49,18 +52,18 @@ export const computeTotalWithTaxForOrder = (order: Order) => {
         line.expectedQuantity
     )
   }, 0)
+  const promotionDiscount = order.promotionCode
+    ? order.promotionCode.discount
+    : 0
+  const voucherDiscount = order.voucher ? order.voucher.discount : 0
+  const discount = promotionDiscount + voucherDiscount
   const delivery = order.deliveries[0]
   if (!delivery) {
-    return order.promotionCode
-      ? Math.max(0, total - order.promotionCode.discount)
-      : total
+    return Math.max(0, total - discount)
   }
   const deliveryPrice = Math.round(addTaxToPrice(delivery.price, 20))
-  const totalWithDelivery = total + deliveryPrice
 
-  return order.promotionCode
-    ? Math.max(0, totalWithDelivery - order.promotionCode.discount)
-    : totalWithDelivery
+  return Math.max(0, total + deliveryPrice - discount)
 }
 
 const clickAndCollectFilter = (o: Order) => {
@@ -69,7 +72,7 @@ const clickAndCollectFilter = (o: Order) => {
     return false
   }
   return (
-    delivery.method.type === DeliveryType.ClickAndCollect &&
+    isCollectedAtPharmacyCounter(delivery.method) &&
     o.lines.every((l: OrderLine) => l.status === OrderLineStatus.Created)
   )
 }
@@ -80,7 +83,7 @@ const deliveryFilter = (o: Order) => {
     return false
   }
   return (
-    delivery.method.type === DeliveryType.Delivery &&
+    isShippedByCarrier(delivery.method) &&
     o.lines.every((l: OrderLine) => l.status === OrderLineStatus.Created)
   )
 }
@@ -186,7 +189,7 @@ export const filterPreparationsByGroup = (
         total: formatter.format(total / 100)
       }
       if (
-        delivery.method.type === DeliveryType.ClickAndCollect &&
+        isCollectedAtPharmacyCounter(delivery.method) &&
         delivery.pickingDate
       ) {
         const options = {
@@ -208,6 +211,8 @@ export const filterPreparationsByGroup = (
     res[group.name] = {
       count: items.length,
       canSelect: group.canSelect,
+      startsPreparation: group.startsPreparation,
+      confirmLabel: group.confirmLabel,
       table: {
         headers: group.headers,
         items
@@ -223,36 +228,48 @@ export const getPreparationsVM = (): GetPreparationsVM => {
       name: 'Click & Collect',
       filter: clickAndCollectFilter,
       canSelect: true,
+      startsPreparation: true,
+      confirmLabel: 'Commencer les préparations',
       headers: getClickAndCollectPreparationsVMHeaders
     },
     {
       name: 'Domicile / Relais',
       filter: deliveryFilter,
       canSelect: true,
+      startsPreparation: true,
+      confirmLabel: 'Commencer les préparations',
       headers: getPreparationsVMHeaders
     },
     {
       name: 'À terminer',
       filter: toContinueFilter,
       canSelect: true,
+      startsPreparation: false,
+      confirmLabel: 'Imprimer les BL',
       headers: getPreparationsVMHeaders
     },
     {
       name: 'À completer',
       filter: toCompleteFilter,
       canSelect: false,
+      startsPreparation: false,
+      confirmLabel: 'Imprimer les BL',
       headers: getPreparationsVMHeaders
     },
     {
       name: 'À expedier',
       filter: toShipFilter,
       canSelect: false,
+      startsPreparation: false,
+      confirmLabel: 'Imprimer les BL',
       headers: getPreparationsVMHeaders
     },
     {
       name: 'À annuler',
       filter: toCancelFilter,
       canSelect: false,
+      startsPreparation: false,
+      confirmLabel: 'Imprimer les BL',
       headers: getPreparationsVMHeaders
     }
   ]

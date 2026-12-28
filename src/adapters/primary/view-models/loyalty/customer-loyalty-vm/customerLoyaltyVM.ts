@@ -24,14 +24,8 @@ const formatDate = (timestamp: number): string => {
   return timestampToLocaleString(timestamp, 'fr-FR')
 }
 
-const isExpired = (expiresAt: number | null): boolean => {
-  if (expiresAt === null) return false
+const isExpired = (expiresAt: number): boolean => {
   return expiresAt < Date.now()
-}
-
-const formatExpiresAt = (expiresAt: number | null): string => {
-  if (expiresAt === null) return '-'
-  return formatDate(expiresAt)
 }
 
 export const customerLoyaltyVM = (): CustomerLoyaltyVM => {
@@ -55,7 +49,7 @@ export const customerLoyaltyVM = (): CustomerLoyaltyVM => {
       points: tx.points,
       orderUuid: tx.orderUuid,
       reason: tx.reason,
-      expiresAt: formatExpiresAt(tx.expiresAt),
+      expiresAt: formatDate(tx.expiresAt),
       isExpired: isExpired(tx.expiresAt)
     })),
     isLoading: loyaltyStore.isLoading

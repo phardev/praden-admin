@@ -1,4 +1,7 @@
 import type {
+  AbandonedProduct,
+  CartStatistics,
+  MonthlyCarts,
   MonthlySales,
   OrderByDeliveryMethod,
   OrderByLaboratory,
@@ -11,6 +14,11 @@ import type {
   UserStatistics
 } from '@core/entities/dashboard'
 import { useStatsStore } from '@store/statsStore'
+
+export const TURNOVER_MILESTONE_IN_EUROS = 1_000_000
+
+const isTurnoverMilestoneReachedFor = (turnoverInEuros: number): boolean =>
+  turnoverInEuros >= TURNOVER_MILESTONE_IN_EUROS
 
 export const calculateEvolution = (
   current: number,
@@ -31,6 +39,44 @@ export interface MonthlySalesVM
   canceledTurnover: number
   deliveryPrice: number
   averageBasketValue: number
+}
+
+export type EvolutionMetric = 'count' | 'turnover'
+
+const MONTHS_OF_YEAR = Array.from({ length: 12 }, (_, index) =>
+  String(index + 1).padStart(2, '0')
+)
+
+const indexByMonthOfYear = (
+  data: MonthlySalesVM[]
+): Map<string, MonthlySalesVM> =>
+  new Map(data.map((item) => [item.month.split('-')[1], item]))
+
+const sumMetric = (data: MonthlySalesVM[], metric: EvolutionMetric): number =>
+  data.reduce((total, item) => total + item[metric], 0)
+
+export const computeMonthlyEvolutions = (
+  currentYearData: MonthlySalesVM[],
+  previousYearData: MonthlySalesVM[],
+  metric: EvolutionMetric
+): (number | null)[] => {
+  const currentByMonth = indexByMonthOfYear(currentYearData)
+  const previousByMonth = indexByMonthOfYear(previousYearData)
+  const monthlyEvolutions = MONTHS_OF_YEAR.map((month) => {
+    const current = currentByMonth.get(month)
+    if (!current) {
+      return null
+    }
+    return calculateEvolution(
+      current[metric],
+      previousByMonth.get(month)?.[metric] ?? 0
+    )
+  })
+  const yearEvolution = calculateEvolution(
+    sumMetric(currentYearData, metric),
+    sumMetric(previousYearData, metric)
+  )
+  return [...monthlyEvolutions, yearEvolution]
 }
 
 export interface TotalSalesVM
@@ -55,6 +101,109 @@ export interface RevenueByTaxRateVM {
   kind: RevenueByTaxRateKind
 }
 
+export interface MonthlyValueVM {
+  month: string
+  value: number
+}
+
+export interface CartStatisticsVM {
+  created: number
+  guestCreated: number
+  converted: number
+  abandoned: number
+  inProgress: number
+  abandonmentRate: number
+  conversionRate: number
+  averageAbandonedValue: number
+  monthlyAbandoned: MonthlyValueVM[]
+  previousYearMonthlyAbandoned: MonthlyValueVM[]
+  monthlyAbandonmentRate: MonthlyValueVM[]
+  previousYearMonthlyAbandonmentRate: MonthlyValueVM[]
+  monthlyAbandonedValue: MonthlyValueVM[]
+  previousYearMonthlyAbandonedValue: MonthlyValueVM[]
+  topAbandonedProducts: AbandonedProduct[]
+}
+
+const roundToOneDecimal = (value: number): number => Math.round(value * 10) / 10
+
+const percentage = (part: number, total: number): number =>
+  total === 0 ? 0 : roundToOneDecimal((part / total) * 100)
+
+const abandonmentRateOf = (month: {
+  abandoned: number
+  converted: number
+}): number => percentage(month.abandoned, month.abandoned + month.converted)
+
+const monthlyAbandonedOf = (months: MonthlyCarts[]): MonthlyValueVM[] =>
+  months.map(({ month, abandoned }) => ({ month, value: abandoned }))
+
+const monthlyAbandonedValueOf = (months: MonthlyCarts[]): MonthlyValueVM[] =>
+  months.map(({ month, abandonedValue }) => ({
+    month,
+    value: abandonedValue / 100
+  }))
+
+const abandonedProductVMOf = (product: AbandonedProduct): AbandonedProduct => ({
+  ...product,
+  priceWithTax: product.priceWithTax / 100
+})
+
+const monthlyAbandonmentRateOf = (months: MonthlyCarts[]): MonthlyValueVM[] =>
+  months.map((month) => ({
+    month: month.month,
+    value: abandonmentRateOf(month)
+  }))
+
+export const emptyCartStatisticsVM = (): CartStatisticsVM => ({
+  created: 0,
+  guestCreated: 0,
+  converted: 0,
+  abandoned: 0,
+  inProgress: 0,
+  abandonmentRate: 0,
+  conversionRate: 0,
+  averageAbandonedValue: 0,
+  monthlyAbandoned: [],
+  previousYearMonthlyAbandoned: [],
+  monthlyAbandonmentRate: [],
+  previousYearMonthlyAbandonmentRate: [],
+  monthlyAbandonedValue: [],
+  previousYearMonthlyAbandonedValue: [],
+  topAbandonedProducts: []
+})
+
+const cartStatisticsVMOf = ({
+  totals,
+  monthly,
+  previousYearMonthly,
+  topAbandonedProducts
+}: CartStatistics): CartStatisticsVM => {
+  const decided = totals.abandoned + totals.converted
+  const abandonedValue = totals.abandonedValue / 100
+  return {
+    created: totals.created,
+    guestCreated: totals.guestCreated,
+    converted: totals.converted,
+    abandoned: totals.abandoned,
+    inProgress: totals.inProgress,
+    abandonmentRate: percentage(totals.abandoned, decided),
+    conversionRate: percentage(totals.converted, decided),
+    averageAbandonedValue:
+      totals.abandonedWithValue === 0
+        ? 0
+        : Math.round((abandonedValue / totals.abandonedWithValue) * 100) / 100,
+    monthlyAbandoned: monthlyAbandonedOf(monthly),
+    previousYearMonthlyAbandoned: monthlyAbandonedOf(previousYearMonthly),
+    monthlyAbandonmentRate: monthlyAbandonmentRateOf(monthly),
+    previousYearMonthlyAbandonmentRate:
+      monthlyAbandonmentRateOf(previousYearMonthly),
+    monthlyAbandonedValue: monthlyAbandonedValueOf(monthly),
+    previousYearMonthlyAbandonedValue:
+      monthlyAbandonedValueOf(previousYearMonthly),
+    topAbandonedProducts: topAbandonedProducts.map(abandonedProductVMOf)
+  }
+}
+
 export interface DashboardVM {
   monthlySales: MonthlySalesVM[]
   previousYearMonthlySales: MonthlySalesVM[]
@@ -67,6 +216,8 @@ export interface DashboardVM {
   productStockStats: ProductStockStats
   userStatistics: UserStatistics
   revenueByTaxRate: RevenueByTaxRateVM[]
+  cartStatistics: CartStatisticsVM
+  isTurnoverMilestoneReached: boolean
 }
 
 export const getDashboardVM = (): DashboardVM => {
@@ -110,7 +261,9 @@ export const getDashboardVM = (): DashboardVM => {
           nonSubscribers: 0
         }
       },
-      revenueByTaxRate: []
+      revenueByTaxRate: [],
+      cartStatistics: emptyCartStatisticsVM(),
+      isTurnoverMilestoneReached: false
     }
   }
 
@@ -123,12 +276,14 @@ export const getDashboardVM = (): DashboardVM => {
       averageBasketValue: sale.averageBasketValue / 100
     }))
 
+  const turnoverInEuros = dashboard.totalSales.turnover / 100
+
   return {
     monthlySales: mapSalesToVM(dashboard.monthlySales),
     previousYearMonthlySales: mapSalesToVM(dashboard.previousYearMonthlySales),
     totalSales: {
       ...dashboard.totalSales,
-      turnover: dashboard.totalSales.turnover / 100,
+      turnover: turnoverInEuros,
       turnoverHT: dashboard.totalSales.turnoverHT / 100,
       canceledTurnover: dashboard.totalSales.canceledTurnover / 100,
       deliveryPrice: dashboard.totalSales.deliveryPrice / 100,
@@ -153,6 +308,8 @@ export const getDashboardVM = (): DashboardVM => {
       percentTaxRate: entry.percentTaxRate,
       revenueTTC: entry.revenueTTC / 100,
       kind: entry.kind
-    }))
+    })),
+    cartStatistics: cartStatisticsVMOf(dashboard.cartStatistics),
+    isTurnoverMilestoneReached: isTurnoverMilestoneReachedFor(turnoverInEuros)
   }
 }

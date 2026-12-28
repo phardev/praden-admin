@@ -56,12 +56,43 @@ form(v-else)
       :disabled="!currentVM.get('name').canEdit"
       @update:model-value="nameChanged"
     )
-  UFormGroup.pb-4(label="Description" name="description")
-    FtRichTextInput(
+  UFormGroup.pb-4(
+    :label="$t('categories.fields.metaTitle')"
+    :help="$t('categories.fields.metaTitleHelp')"
+    name="metaTitle"
+  )
+    UInput(
+      :model-value="currentVM.get('metaTitle').value"
+      :disabled="!currentVM.get('metaTitle').canEdit"
+      @update:model-value="metaTitleChanged"
+    )
+  UFormGroup.pb-4(
+    :label="$t('categories.fields.metaDescription')"
+    :help="$t('categories.fields.metaDescriptionHelp')"
+    name="metaDescription"
+  )
+    UTextarea(
+      :model-value="currentVM.get('metaDescription').value"
+      :disabled="!currentVM.get('metaDescription').canEdit"
+      :rows="3"
+      @update:model-value="metaDescriptionChanged"
+    )
+  UFormGroup.pb-4(
+    label="Description"
+    :help="$t('categories.fields.descriptionHelp')"
+    name="description"
+  )
+    UTextarea(
       :model-value="currentVM.get('description').value"
       :disabled="!currentVM.get('description').canEdit"
+      :rows="24"
+      :ui="{ base: 'font-mono text-xs leading-relaxed' }"
+      spellcheck="false"
+      autocapitalize="off"
+      autocorrect="off"
       @update:model-value="descriptionChanged"
     )
+    content-page-html-preview.mt-2(:html="currentVM.get('description').value || ''")
   UFormGroup.pb-4(label="Catégorie parent" name="category")
     ft-autocomplete(
       :model-value="currentVM.get('parentUuid').value"
@@ -101,6 +132,11 @@ form(v-else)
       accept="image/*"
       @input="imageChanged"
     )
+  products-csv-import(
+    v-if="currentVM.get('products').canEdit"
+    scope="ALL"
+    @imported="productsImported"
+  )
   ft-text-field(
     v-if="currentVM.get('products').canEdit"
     v-model="search"
@@ -157,6 +193,7 @@ form(v-else)
 
 <script lang="ts" setup>
 import { useSelection } from '@adapters/primary/nuxt/composables/useSelection'
+import type { UUID } from '@core/types/types'
 import { searchProducts } from '@core/usecases/product/product-searching/searchProducts'
 import { useSearchGateway } from '../../../../../../gateways/searchGateway'
 
@@ -194,6 +231,14 @@ const descriptionChanged = (description: string) => {
   currentVM?.value?.set('description', description)
 }
 
+const metaTitleChanged = (metaTitle: string) => {
+  currentVM?.value?.set('metaTitle', metaTitle)
+}
+
+const metaDescriptionChanged = (metaDescription: string) => {
+  currentVM?.value?.set('metaDescription', metaDescription)
+}
+
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 const minimumQueryLength = 3
 
@@ -212,6 +257,10 @@ const searchChanged = (e: Event) => {
 const addProducts = () => {
   currentVM.value.addProducts(availableProductSelector.get())
   availableProductSelector.clear()
+}
+
+const productsImported = (uuids: Array<UUID>) => {
+  currentVM.value.addProducts(uuids)
 }
 
 const removeProducts = () => {

@@ -42,6 +42,8 @@ describe('Get permission matrix view model', () => {
         categories: true,
         promotions: true,
         'promotion-codes': true,
+        vouchers: true,
+        'welcome-codes': true,
         customers: true,
         newsletter: true,
         support: true,
@@ -52,7 +54,8 @@ describe('Get permission matrix view model', () => {
         'shop-management': true,
         banners: true,
         staff: true,
-        research: true
+        research: true,
+        assistance: true
       })
     })
 
@@ -66,6 +69,8 @@ describe('Get permission matrix view model', () => {
         categories: true,
         promotions: true,
         'promotion-codes': true,
+        vouchers: true,
+        'welcome-codes': true,
         customers: true,
         newsletter: true,
         support: true,
@@ -76,7 +81,8 @@ describe('Get permission matrix view model', () => {
         'shop-management': true,
         banners: true,
         staff: false,
-        research: false
+        research: false,
+        assistance: true
       })
     })
 
@@ -90,6 +96,8 @@ describe('Get permission matrix view model', () => {
         categories: false,
         promotions: false,
         'promotion-codes': false,
+        vouchers: false,
+        'welcome-codes': false,
         customers: true,
         newsletter: true,
         support: true,
@@ -100,7 +108,8 @@ describe('Get permission matrix view model', () => {
         'shop-management': false,
         banners: false,
         staff: false,
-        research: false
+        research: false,
+        assistance: false
       })
     })
 

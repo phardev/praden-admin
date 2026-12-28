@@ -2,8 +2,7 @@ import type { Timestamp, UUID } from '@core/types/types'
 
 export const LoyaltyTransactionType = {
   Earned: 'EARNED',
-  ManualCredit: 'MANUAL_CREDIT',
-  Redeemed: 'REDEEMED'
+  ManualCredit: 'MANUAL_CREDIT'
 } as const
 export type LoyaltyTransactionType =
   (typeof LoyaltyTransactionType)[keyof typeof LoyaltyTransactionType]
@@ -16,7 +15,7 @@ export interface LoyaltyPointsTransaction {
   orderUuid?: UUID
   reason?: string
   earnedAt: Timestamp
-  expiresAt: Timestamp | null
+  expiresAt: Timestamp
   createdAt: Timestamp
   createdBy: string
 }

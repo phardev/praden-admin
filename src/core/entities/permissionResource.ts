@@ -6,16 +6,21 @@ export enum PermissionResource {
   CATEGORIES = 'categories',
   PROMOTIONS = 'promotions',
   PROMOTION_CODES = 'promotion-codes',
+  VOUCHERS = 'vouchers',
+  WELCOME_CODES = 'welcome-codes',
   CUSTOMERS = 'customers',
   NEWSLETTER = 'newsletter',
   SUPPORT = 'support',
   DELIVERIES = 'deliveries',
+  CARRIERS = 'carriers',
   PREPARATIONS = 'preparations',
   ORDERS = 'orders',
   SHOP_MANAGEMENT = 'shop-management',
   BANNERS = 'banners',
   STAFF = 'staff',
+  OPERATOR_STATISTICS = 'operator-statistics',
   RESEARCH = 'research',
   DELIVERY_PRICE_RULES = 'delivery-price-rules',
-  LOYALTY = 'loyalty'
+  LOYALTY = 'loyalty',
+  ASSISTANCE = 'assistance'
 }
