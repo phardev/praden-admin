@@ -4,6 +4,7 @@ import {
   ProductByCategory
 } from '@core/entities/dashboard'
 import type {
+  CategoryQuantitiesParams,
   DashboardGateway,
   DashboardParams
 } from '@core/gateways/dashboardGateway'
@@ -12,7 +13,7 @@ import type { UUID } from '@core/types/types'
 export class InMemoryDashboardGateway implements DashboardGateway {
   private mockData: Dashboard
   public receivedTimezone?: string
-  receivedParams: DashboardParams[] = []
+  receivedCategoryQuantitiesParams: CategoryQuantitiesParams[] = []
   private categorySales: Record<UUID, ProductByCategory[]> = {}
   private error: Error | undefined
 
@@ -61,7 +62,6 @@ export class InMemoryDashboardGateway implements DashboardGateway {
 
   async getDashboardData(params: DashboardParams): Promise<Dashboard> {
     this.receivedTimezone = params.timezone
-    this.receivedParams.push(params)
     if (this.error) throw this.error
     let filteredTopProducts = this.mockData.topProducts
 
@@ -129,7 +129,15 @@ export class InMemoryDashboardGateway implements DashboardGateway {
     }
   }
 
-  private categorySalesFor({ categoryUuid }: DashboardParams) {
+  async getCategoryQuantities(
+    params: CategoryQuantitiesParams
+  ): Promise<ProductByCategory[]> {
+    this.receivedCategoryQuantitiesParams.push(params)
+    if (this.error) throw this.error
+    return this.categorySalesFor(params)
+  }
+
+  private categorySalesFor({ categoryUuid }: CategoryQuantitiesParams) {
     const categorySales = categoryUuid && this.categorySales[categoryUuid]
     return categorySales || this.mockData.productQuantitiesByCategory
   }
