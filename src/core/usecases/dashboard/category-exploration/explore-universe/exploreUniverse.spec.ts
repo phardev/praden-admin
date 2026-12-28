@@ -19,7 +19,10 @@ describe('Explore universe', () => {
     statsStore.exploreUniverse(babySales.uuid)
     statsStore.exploreCategory('category-of-baby')
     const dashboardGateway = new InMemoryDashboardGateway()
-    dashboardGateway.feedWithCategorySales(dermocosmeticSales.uuid, [faceSales])
+    dashboardGateway.feedWithCategoryQuantities(dermocosmeticSales.uuid, {
+      soldQuantity: dermocosmeticSales.count,
+      categories: [faceSales]
+    })
     await exploreUniverse(dermocosmeticSales.uuid, {}, dashboardGateway)
   })
 
@@ -33,7 +36,11 @@ describe('Explore universe', () => {
 
   it('should load the categories of the universe', () => {
     expect(statsStore.categoryBreakdowns).toStrictEqual({
-      [dermocosmeticSales.uuid]: { status: 'loaded', categories: [faceSales] }
+      [dermocosmeticSales.uuid]: {
+        status: 'loaded',
+        soldQuantity: dermocosmeticSales.count,
+        categories: [faceSales]
+      }
     })
   })
 })

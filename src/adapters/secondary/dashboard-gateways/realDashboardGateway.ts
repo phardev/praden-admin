@@ -1,6 +1,6 @@
 import { axiosWithBearer } from '@adapters/primary/nuxt/utils/axios'
 import { RealGateway } from '@adapters/secondary/order-gateways/RealOrderGateway'
-import type { Dashboard, ProductByCategory } from '@core/entities/dashboard'
+import type { CategoryQuantities, Dashboard } from '@core/entities/dashboard'
 import type {
   CategoryQuantitiesParams,
   DashboardGateway,
@@ -21,8 +21,8 @@ export class RealDashboardGateway
 
   async getCategoryQuantities(
     params: CategoryQuantitiesParams
-  ): Promise<ProductByCategory[]> {
-    return this.fetchWithParams<ProductByCategory[]>(
+  ): Promise<CategoryQuantities> {
+    return this.fetchWithParams<CategoryQuantities>(
       '/dashboard/category-quantities',
       params
     )

@@ -1,6 +1,9 @@
 import { formatPercentage } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
-import { sharesOfHighest } from '@adapters/primary/view-models/dashboard/ranking/rankingShares'
-import type { ProductByCategory } from '@core/entities/dashboard'
+import {
+  percentageOf,
+  sharesOfHighest
+} from '@adapters/primary/view-models/dashboard/ranking/rankingShares'
+import type { CategoryQuantities } from '@core/entities/dashboard'
 import type { UUID } from '@core/types/types'
 import { useStatsStore } from '@store/statsStore'
 import { formatCount } from '@utils/formatters'
@@ -34,17 +37,16 @@ export interface CategoryExplorerVM {
 }
 
 const explorerItemsOf = (
-  categories: ProductByCategory[],
+  { soldQuantity, categories }: CategoryQuantities,
   exploredUuid: UUID | undefined
 ): ExplorerItemVM[] => {
   const sorted = [...categories].sort((a, b) => b.count - a.count)
-  const total = sorted.reduce((sum, { count }) => sum + count, 0)
   const widths = sharesOfHighest(sorted)
   return sorted.map(({ uuid, name, count }, index) => ({
     uuid,
     name,
     count: formatCount(count),
-    share: formatPercentage(total === 0 ? 0 : (count / total) * 100),
+    share: formatPercentage(percentageOf(count, soldQuantity)),
     width: widths[index],
     isExplored: uuid === exploredUuid
   }))
@@ -68,13 +70,16 @@ export const getCategoryExplorerVM = (): CategoryExplorerVM => {
     if (!breakdown) return { ...level, status: 'loading' }
     if (breakdown.status !== 'loaded')
       return { ...level, status: breakdown.status }
-    const items = explorerItemsOf(breakdown.categories, exploredUuid)
+    const items = explorerItemsOf(breakdown, exploredUuid)
     return { ...level, status: items.length > 0 ? 'loaded' : 'empty', items }
   }
 
   const isExplored = (item: ExplorerItemVM) => item.isExplored
   const universes = explorerItemsOf(
-    dashboard?.productQuantitiesByCategory ?? [],
+    {
+      soldQuantity: dashboard?.soldQuantity ?? 0,
+      categories: dashboard?.productQuantitiesByCategory ?? []
+    },
     exploredUniverseUuid
   )
   const categories = levelUnder(

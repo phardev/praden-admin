@@ -27,16 +27,17 @@ describe('Load category breakdown', () => {
     statsStore = useStatsStore()
     statsStore.setDashboard(emptyDashboard())
     dashboardGateway = new InMemoryDashboardGateway()
-    dashboardGateway.feedWithCategorySales(dermocosmeticSales.uuid, [
-      faceSales,
-      solarSales
-    ])
+    dashboardGateway.feedWithCategoryQuantities(dermocosmeticSales.uuid, {
+      soldQuantity: dermocosmeticSales.count,
+      categories: [faceSales, solarSales]
+    })
   })
 
-  it('should save the sales of the child categories', async () => {
+  it('should save the sales of the child categories with the boxes sold in the category', async () => {
     await whenLoadBreakdown()
     expectBreakdownToEqual({
       status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
       categories: [faceSales, solarSales]
     })
   })
@@ -49,11 +50,16 @@ describe('Load category breakdown', () => {
   })
 
   it('should have no child category when the category only returns itself', async () => {
-    dashboardGateway.feedWithCategorySales(dermocosmeticSales.uuid, [
-      dermocosmeticSales
-    ])
+    dashboardGateway.feedWithCategoryQuantities(dermocosmeticSales.uuid, {
+      soldQuantity: dermocosmeticSales.count,
+      categories: [dermocosmeticSales]
+    })
     await whenLoadBreakdown()
-    expectBreakdownToEqual({ status: 'loaded', categories: [] })
+    expectBreakdownToEqual({
+      status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
+      categories: []
+    })
   })
 
   it('should be loading while the sales are fetched', () => {
@@ -85,6 +91,7 @@ describe('Load category breakdown', () => {
     await whenLoadBreakdown()
     expectBreakdownToEqual({
       status: 'loaded',
+      soldQuantity: dermocosmeticSales.count,
       categories: [faceSales, solarSales]
     })
   })

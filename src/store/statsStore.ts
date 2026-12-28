@@ -1,4 +1,4 @@
-import { Dashboard, ProductByCategory } from '@core/entities/dashboard'
+import { CategoryQuantities, Dashboard } from '@core/entities/dashboard'
 import { OperatorStatisticsReport } from '@core/entities/operatorStatistics'
 import { Reminders } from '@core/entities/reminders'
 import type { UUID } from '@core/types/types'
@@ -9,7 +9,7 @@ export type OperatorMetric = 'orders' | 'lines' | 'boxes'
 export type CategoryBreakdown =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'loaded'; categories: ProductByCategory[] }
+  | ({ status: 'loaded' } & CategoryQuantities)
 
 export const useStatsStore = defineStore('StatsStore', {
   state: () => {

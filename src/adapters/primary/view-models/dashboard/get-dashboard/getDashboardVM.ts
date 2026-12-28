@@ -213,6 +213,7 @@ export interface DashboardVM {
   ordersByDeliveryMethod: OrderByDeliveryMethod[]
   ordersByLaboratory: OrderByLaboratory[]
   productQuantitiesByCategory: ProductByCategory[]
+  soldQuantity: number
   productStockStats: ProductStockStats
   userStatistics: UserStatistics
   revenueByTaxRate: RevenueByTaxRateVM[]
@@ -247,6 +248,7 @@ export const getDashboardVM = (): DashboardVM => {
       ordersByDeliveryMethod: [],
       ordersByLaboratory: [],
       productQuantitiesByCategory: [],
+      soldQuantity: 0,
       productStockStats: {
         inStockCount: 0,
         outOfStockCount: 0
@@ -302,6 +304,7 @@ export const getDashboardVM = (): DashboardVM => {
     ordersByDeliveryMethod: dashboard.ordersByDeliveryMethod,
     ordersByLaboratory: dashboard.ordersByLaboratory,
     productQuantitiesByCategory: dashboard.productQuantitiesByCategory,
+    soldQuantity: dashboard.soldQuantity,
     productStockStats: dashboard.productStockStats,
     userStatistics: dashboard.userStatistics,
     revenueByTaxRate: dashboard.revenueByTaxRate.map((entry) => ({
