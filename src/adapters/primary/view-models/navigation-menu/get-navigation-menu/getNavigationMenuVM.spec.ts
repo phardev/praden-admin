@@ -41,6 +41,7 @@ describe('Get navigation menu VM', () => {
         title: '',
         isCollapsed: false,
         activeGroup: undefined,
+        activeLinkName: undefined,
         sections: []
       })
     })
@@ -310,6 +311,16 @@ describe('Get navigation menu VM', () => {
       whenGetNavigationMenuVM('/reminders')
       expect(vm.activeGroup).toBeUndefined()
     })
+
+    it('should give the name of the active entry', () => {
+      whenGetNavigationMenuVM('/customers/carts/some-uuid')
+      expect(vm.activeLinkName).toBe('Paniers')
+    })
+
+    it('should give no active entry name out of the menu', () => {
+      whenGetNavigationMenuVM('/reminders')
+      expect(vm.activeLinkName).toBeUndefined()
+    })
   })
 
   describe('The menu preferences', () => {
@@ -350,6 +361,7 @@ describe('Get navigation menu VM', () => {
       title: fullMenu.title,
       isCollapsed: false,
       activeGroup: undefined,
+      activeLinkName: undefined,
       sections: sections.map((section) => ({
         title: section.title,
         isExpanded: false,
