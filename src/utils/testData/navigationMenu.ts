@@ -1,7 +1,7 @@
 import { NavigationMenu } from '@core/usecases/navigation-menu/navigation-menu-get/navigationMenu'
 
 export const fullMenu: NavigationMenu = {
-  logo: 'https://www.pharmabest.com/images/header/pharmabest-header.svg',
+  logo: '/pharmabest-logo.png',
   title: 'Pharmacie Agnes Praden',
   sections: [
     {
@@ -173,7 +173,7 @@ export const fullMenu: NavigationMenu = {
 }
 
 export const prodMenu: NavigationMenu = {
-  logo: 'https://www.pharmabest.com/images/header/pharmabest-header.svg',
+  logo: '/pharmabest-logo.png',
   title: 'Pharmacie Agnes Praden',
   sections: [
     {

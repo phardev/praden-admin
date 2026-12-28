@@ -38,6 +38,7 @@ describe('Get navigation menu VM', () => {
       navigationMenuStore.current = null
       whenGetNavigationMenuVM()
       expectVMToEqual({
+        logo: '',
         title: '',
         isCollapsed: false,
         activeGroup: undefined,
@@ -358,6 +359,7 @@ describe('Get navigation menu VM', () => {
 
   const expectSectionsToBe = (sections: Array<NavigationMenuSection>) => {
     expectVMToEqual({
+      logo: '/pharmabest-logo.png',
       title: fullMenu.title,
       isCollapsed: false,
       activeGroup: undefined,

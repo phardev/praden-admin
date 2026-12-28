@@ -17,6 +17,7 @@ export interface NavigationMenuSectionVM {
 }
 
 export interface GetNavigationMenuVM {
+  logo: string
   title: string
   isCollapsed: boolean
   activeGroup: string | undefined
@@ -63,6 +64,7 @@ export const getNavigationMenuVM = (path: string): GetNavigationMenuVM => {
   const activeLink = findActiveLink(sections, path)
 
   return {
+    logo: current?.logo ?? '',
     title: current?.title ?? '',
     isCollapsed: preferences.isCollapsed,
     activeGroup: sections.find((section) =>
