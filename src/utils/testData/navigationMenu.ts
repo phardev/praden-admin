@@ -9,7 +9,7 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Tableau de bord',
-          icon: 'akar-icons:statistic-up',
+          icon: 'dashboard',
           href: '/dashboard'
         }
       ]
@@ -19,37 +19,37 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Produits',
-          icon: 'fluent-mdl2:product-catalog',
+          icon: 'products',
           href: '/products'
         },
         {
           name: 'Laboratoires',
-          icon: 'mdi:beaker-outline',
+          icon: 'laboratories',
           href: '/laboratories'
         },
         {
           name: 'Catégories',
-          icon: 'tabler:category',
+          icon: 'categories',
           href: '/categories'
         },
         {
           name: 'Promotions',
-          icon: 'uil:euro-circle',
+          icon: 'promotions',
           href: '/promotions'
         },
         {
           name: 'Codes promotion',
-          icon: 'ic:outline-discount',
+          icon: 'promotion-codes',
           href: '/promotion-codes'
         },
         {
           name: 'Codes de bienvenue',
-          icon: 'mdi:hand-wave-outline',
+          icon: 'welcome-codes',
           href: '/welcome-codes'
         },
         {
           name: "Bons d'achat",
-          icon: 'mdi:gift-outline',
+          icon: 'vouchers',
           href: '/vouchers'
         }
       ]
@@ -59,27 +59,27 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Clients',
-          icon: 'material-symbols:person-outline-rounded',
+          icon: 'customers',
           href: '/customers'
         },
         {
           name: 'Paniers',
-          icon: 'mdi:cart-outline',
+          icon: 'customers-carts',
           href: '/customers/carts'
         },
         {
           name: 'Newsletter',
-          icon: 'mdi:email-newsletter',
+          icon: 'newsletter-subscriptions',
           href: '/newsletter-subscriptions'
         },
         {
           name: 'SAV',
-          icon: 'streamline:interface-help-customer-support-2-customer-headphones-headset-help-microphone-phone-person-support',
+          icon: 'support',
           href: '/support'
         },
         {
           name: 'Fidélité',
-          icon: 'mdi:star-outline',
+          icon: 'loyalty',
           href: '/loyalty'
         }
       ]
@@ -89,17 +89,17 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Livraisons',
-          icon: 'material-symbols-light:delivery-truck-speed-outline',
+          icon: 'deliveries',
           href: '/deliveries'
         },
         {
           name: 'Règles de prix',
-          icon: 'mdi:truck-delivery-outline',
+          icon: 'delivery-price-rules',
           href: '/delivery-price-rules'
         },
         {
           name: 'Transporteurs',
-          icon: 'mdi:truck-outline',
+          icon: 'carriers',
           href: '/carriers'
         }
       ]
@@ -109,17 +109,17 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Préparations',
-          icon: 'akar-icons:shipping-box-01',
+          icon: 'preparations',
           href: '/preparations'
         },
         {
           name: 'Préparations en attente',
-          icon: 'pajamas:status-waiting',
+          icon: 'waiting-preparations',
           href: '/waitingPreparations'
         },
         {
           name: 'Commandes',
-          icon: 'material-symbols:orders-outline',
+          icon: 'orders',
           href: '/orders'
         }
       ]
@@ -129,7 +129,7 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Mes demandes',
-          icon: 'heroicons:lifebuoy',
+          icon: 'assistance',
           href: '/assistance'
         }
       ]
@@ -139,12 +139,12 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Gestion boutique',
-          icon: 'heroicons:cog-6-tooth',
+          icon: 'shop-management',
           href: '/shop-management'
         },
         {
           name: 'Bannières',
-          icon: 'material-symbols:add-photo-alternate-outline',
+          icon: 'banners',
           href: '/banners'
         }
       ]
@@ -154,17 +154,17 @@ export const fullMenu: NavigationMenu = {
       links: [
         {
           name: 'Équipe',
-          icon: 'material-symbols:group-outline',
+          icon: 'staff',
           href: '/staff'
         },
         {
           name: 'Statistiques opérateurs',
-          icon: 'material-symbols:bar-chart',
+          icon: 'staff-statistics',
           href: '/staff/statistics'
         },
         {
           name: 'Recherche',
-          icon: 'material-symbols:search-rounded',
+          icon: 'research',
           href: '/research'
         }
       ]
@@ -181,12 +181,12 @@ export const prodMenu: NavigationMenu = {
       links: [
         {
           name: 'Préparations',
-          icon: 'akar-icons:shipping-box-01',
+          icon: 'preparations',
           href: '/preparations'
         },
         {
           name: 'Préparations en attente',
-          icon: 'pajamas:status-waiting',
+          icon: 'waiting-preparations',
           href: '/waitingPreparations'
         }
       ]

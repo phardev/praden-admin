@@ -1608,5 +1608,14 @@
       "invalid": "Ce code de bienvenue n'est pas valide. Vérifiez le code, la remise et les dates.",
       "notFound": "Ce code de bienvenue n'existe pas."
     }
+  },
+  "navigationMenu": {
+    "label": "Menu principal",
+    "backOffice": "Back-office",
+    "collapse": "Réduire le menu",
+    "expand": "Agrandir le menu",
+    "close": "Fermer le menu",
+    "shop": "Ma boutique",
+    "logout": "Se déconnecter"
   }
 }
