@@ -1,3 +1,4 @@
+import { monthsOfYear } from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import type { MonthlySalesVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import { getEvolutionVM } from './getEvolutionVM'
 
@@ -16,7 +17,8 @@ const salesOf = (
 
 const evolutions = getEvolutionVM(
   [salesOf('2026-01', 150, 900)],
-  [salesOf('2025-01', 100, 1000)]
+  [salesOf('2025-01', 100, 1000)],
+  monthsOfYear(2026)
 )
 
 describe('getEvolutionVM', () => {
@@ -32,7 +34,7 @@ describe('getEvolutionVM', () => {
     })
   })
 
-  it('should not compare a month without sales yet', () => {
+  it('should not compare a month without compared sales', () => {
     expect(evolutions[1]).toStrictEqual({
       month: 'Fév',
       turnover: null,

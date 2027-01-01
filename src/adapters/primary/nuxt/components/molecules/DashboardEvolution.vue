@@ -1,5 +1,10 @@
 <template lang="pug">
-.dashboard-evolution(role="region" tabindex="0" :aria-label="$t('dashboard.evolution.title')")
+.dashboard-evolution(
+  role="region"
+  tabindex="0"
+  :aria-label="$t('dashboard.evolution.title')"
+  :style="{ '--column-count': evolutions.length }"
+)
   .dashboard-evolution__names(aria-hidden="true")
     span.dashboard-evolution__month &nbsp;
     span.dashboard-evolution__name {{ $t('dashboard.evolution.turnoverLabel') }}
@@ -20,16 +25,18 @@
 
 <script lang="ts" setup>
 import type { EvolutionVM } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
+import type { Month } from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import { getEvolutionVM } from '@adapters/primary/view-models/dashboard/evolution/getEvolutionVM'
 import type { MonthlySalesVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 
 const props = defineProps<{
-  currentYearSales: MonthlySalesVM[]
-  previousYearSales: MonthlySalesVM[]
+  sales: MonthlySalesVM[]
+  comparedSales: MonthlySalesVM[]
+  months: Month[]
 }>()
 
 const evolutions = computed(() =>
-  getEvolutionVM(props.currentYearSales, props.previousYearSales)
+  getEvolutionVM(props.sales, props.comparedSales, props.months)
 )
 
 const toneClassOf = (evolution: EvolutionVM | null): string =>
@@ -40,7 +47,7 @@ const toneClassOf = (evolution: EvolutionVM | null): string =>
 .dashboard-evolution {
   position: relative;
   display: grid;
-  grid-template-columns: 88px repeat(13, minmax(66px, 1fr));
+  grid-template-columns: 88px repeat(var(--column-count), minmax(66px, 1fr));
   gap: 6px;
   overflow-x: auto;
 }

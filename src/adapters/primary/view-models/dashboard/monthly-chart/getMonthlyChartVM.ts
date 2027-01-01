@@ -2,23 +2,13 @@ import {
   type DashboardFormat,
   formatDashboardValue
 } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
+import {
+  type DashboardMonthVM,
+  type Month,
+  monthVMsOf
+} from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import type { MonthlyValueVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import { formatCount } from '@utils/formatters'
-
-export const MONTH_LABELS = [
-  'Jan',
-  'Fév',
-  'Mar',
-  'Avr',
-  'Mai',
-  'Juin',
-  'Juil',
-  'Août',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Déc'
-]
 
 export const AREA_WIDTH = 600
 export const AREA_HEIGHT = 200
@@ -28,7 +18,6 @@ const SMALLEST_SCALE = 3
 const FULL_PERCENTAGE = 100
 const TICK_RATIOS = [1, 2 / 3, 1 / 3, 0]
 const THOUSANDS_THRESHOLD = 3000
-const MONTH_WIDTH = AREA_WIDTH / MONTH_LABELS.length
 const LONE_MONTH_HALF_WIDTH = 10
 
 export interface MonthlyPointVM {
@@ -36,10 +25,8 @@ export interface MonthlyPointVM {
   label: string
 }
 
-export interface MonthVM {
+export interface MonthVM extends DashboardMonthVM {
   index: number
-  label: string
-  shortLabel: string
   current: MonthlyPointVM | null
   previous: MonthlyPointVM | null
 }
@@ -59,14 +46,8 @@ export interface MonthlyChartVM {
 
 type Point = [number, number]
 
-const monthIndexOf = (month: string): number => Number(month.split('-')[1]) - 1
-
-const valuesByMonth = (data: MonthlyValueVM[]): Map<number, number> =>
-  new Map(
-    [...data]
-      .sort((a, b) => a.month.localeCompare(b.month))
-      .map(({ month, value }) => [monthIndexOf(month), value])
-  )
+const valuesByMonth = (data: MonthlyValueVM[]): Map<Month, number> =>
+  new Map(data.map(({ month, value }) => [month, value]))
 
 const scaleOf = (values: number[], format: DashboardFormat): number => {
   if (format === 'percentage') return FULL_PERCENTAGE
@@ -130,10 +111,11 @@ const widenLonePoint = (run: Point[]): Point[] => {
 }
 
 const areaOf = (points: (MonthlyPointVM | null)[]): AreaVM => {
+  const monthWidth = AREA_WIDTH / points.length
   const runs = consecutiveRunsOf(
     points.map((point, index) =>
       point
-        ? [(index + 0.5) * MONTH_WIDTH, AREA_HEIGHT * (1 - point.height / 100)]
+        ? [(index + 0.5) * monthWidth, AREA_HEIGHT * (1 - point.height / 100)]
         : null
     )
   ).map(widenLonePoint)
@@ -155,7 +137,8 @@ export const monthlyValuesOf = <Metric extends string>(
 export const getMonthlyChartVM = (
   current: MonthlyValueVM[],
   previous: MonthlyValueVM[],
-  format: DashboardFormat
+  format: DashboardFormat,
+  displayedMonths: Month[]
 ): MonthlyChartVM => {
   const currentByMonth = valuesByMonth(current)
   const previousByMonth = valuesByMonth(previous)
@@ -170,12 +153,11 @@ export const getMonthlyChartVM = (
           height: Math.round((value / scale) * 1000) / 10,
           label: formatDashboardValue(value, format)
         }
-  const months = MONTH_LABELS.map((label, index) => ({
+  const months = monthVMsOf(displayedMonths).map((month, index) => ({
+    ...month,
     index,
-    label,
-    shortLabel: label[0],
-    current: pointOf(currentByMonth.get(index)),
-    previous: pointOf(previousByMonth.get(index))
+    current: pointOf(currentByMonth.get(month.month)),
+    previous: pointOf(previousByMonth.get(month.previousYearMonth))
   }))
   return {
     ticks: ticksOf(scale, format),

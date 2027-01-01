@@ -22,7 +22,7 @@ export interface KpiVM {
   format: DashboardFormat
   hint?: KpiHintVM
   previousValue?: string
-  evolution?: EvolutionVM
+  evolution?: EvolutionVM | null
 }
 
 export type SalesKpiName = keyof TotalSalesVM
@@ -89,6 +89,22 @@ const SALES_KPIS: SalesKpiDefinition[] = [
   }
 ]
 
+const evolutionOf = (
+  amount: number,
+  previousAmount: number,
+  isIncreaseFavorable: boolean
+): EvolutionVM | null => {
+  const evolution = calculateEvolution(amount, previousAmount)
+  return evolution === null
+    ? null
+    : evolutionVMOf(evolution, { isIncreaseFavorable })
+}
+
+const isAverageWithoutOrders = (
+  name: SalesKpiName,
+  { count }: TotalSalesVM
+): boolean => name === 'averageBasketValue' && count === 0
+
 const hintOf = (
   key: string,
   values: Record<string, string> = {}
@@ -106,13 +122,18 @@ export const getSalesKpisVM = (
       return { ...kpi, amount: null }
     const amount = totalSales[name]
     const previousAmount = previousYearTotalSales[name]
+    const previousValue = formatDashboardValue(previousAmount, format)
+    if (isAverageWithoutOrders(name, totalSales))
+      return { ...kpi, amount: null, previousValue, evolution: null }
     return {
       ...kpi,
       amount,
-      previousValue: formatDashboardValue(previousAmount, format),
-      evolution: evolutionVMOf(calculateEvolution(amount, previousAmount), {
-        isIncreaseFavorable: definition.isIncreaseFavorable
-      })
+      previousValue,
+      evolution: evolutionOf(
+        amount,
+        previousAmount,
+        definition.isIncreaseFavorable
+      )
     }
   })
 

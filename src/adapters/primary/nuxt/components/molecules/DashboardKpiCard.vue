@@ -6,9 +6,10 @@
     span.sr-only {{ finalAmount }}
     slot(name="amount" :amount="displayedAmount")
       span.dashboard-kpi__value(aria-hidden="true") {{ displayedAmount }}
-  .dashboard-kpi__comparison(v-if="kpi.evolution")
-    DashboardEvolutionBadge(:evolution="kpi.evolution")
-    span.dashboard-kpi__previous {{ $t('dashboard.comparison', { year: previousYear, value: kpi.previousValue }) }}
+  .dashboard-kpi__comparison(v-if="kpi.previousValue !== undefined")
+    DashboardEvolutionBadge(v-if="kpi.evolution" :evolution="kpi.evolution")
+    span.dashboard-kpi__previous(v-else) {{ $t('dashboard.evolution.unavailable') }}
+    span.dashboard-kpi__previous {{ $t('dashboard.comparison', { year: comparedPeriod, value: kpi.previousValue }) }}
   p.dashboard-kpi__hint(v-if="kpi.hint") {{ $t(kpi.hint.key, kpi.hint.values) }}
 </template>
 
@@ -23,10 +24,10 @@ const COUNT_UP_DURATION_MS = 1800
 const props = withDefaults(
   defineProps<{
     kpi: KpiVM
-    previousYear?: string
+    comparedPeriod?: string
     highlighted?: boolean
   }>(),
-  { previousYear: '', highlighted: false }
+  { comparedPeriod: '', highlighted: false }
 )
 
 const { t } = useI18n()

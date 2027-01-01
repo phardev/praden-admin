@@ -106,6 +106,42 @@ describe('getDashboardKpisVM', () => {
     })
   })
 
+  describe('Sales without orders', () => {
+    const withoutSales: TotalSalesVM = {
+      count: 0,
+      turnover: 0,
+      turnoverHT: 0,
+      canceledTurnover: 0,
+      deliveryPrice: 0,
+      averageBasketValue: 0
+    }
+
+    it('should have no average basket nor evolution without orders', () => {
+      const averageBasket = getSalesKpisVM(
+        withoutSales,
+        previousYearTotalSales,
+        false
+      ).find(({ name }) => name === 'averageBasketValue')
+      expect(averageBasket).toStrictEqual({
+        name: 'averageBasketValue',
+        titleKey: 'dashboard.averageBasket',
+        amount: null,
+        format: 'currency',
+        hint: { key: 'dashboard.perOrder', values: {} },
+        previousValue: '20,00\u00a0€',
+        evolution: null
+      })
+    })
+
+    it('should have no evolution when the previous year had no sales', () => {
+      expect(
+        getSalesKpisVM(totalSales, withoutSales, false).map(
+          ({ evolution }) => evolution
+        )
+      ).toStrictEqual([null, null, null, null, null, null])
+    })
+  })
+
   it('should list the user kpis', () => {
     const userStatistics = {
       ...emptyDashboard().userStatistics,

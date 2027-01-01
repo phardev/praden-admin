@@ -3,11 +3,14 @@ import {
   evolutionVMOf
 } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
 import {
+  type Month,
+  monthVMsOf
+} from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
+import {
   computeMonthlyEvolutions,
   type EvolutionMetric,
   type MonthlySalesVM
 } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
-import { MONTH_LABELS } from '@adapters/primary/view-models/dashboard/monthly-chart/getMonthlyChartVM'
 
 export interface EvolutionColumnVM {
   month: string | null
@@ -16,11 +19,12 @@ export interface EvolutionColumnVM {
 }
 
 export const getEvolutionVM = (
-  currentYearSales: MonthlySalesVM[],
-  previousYearSales: MonthlySalesVM[]
+  sales: MonthlySalesVM[],
+  comparedSales: MonthlySalesVM[],
+  months: Month[]
 ): EvolutionColumnVM[] => {
   const evolutionsOf = (metric: EvolutionMetric) =>
-    computeMonthlyEvolutions(currentYearSales, previousYearSales, metric).map(
+    computeMonthlyEvolutions(sales, comparedSales, metric, months).map(
       (evolution) =>
         evolution === null
           ? null
@@ -28,7 +32,8 @@ export const getEvolutionVM = (
     )
   const turnovers = evolutionsOf('turnover')
   const orders = evolutionsOf('count')
-  return [...MONTH_LABELS, null].map((month, index) => ({
+  const labels = monthVMsOf(months).map(({ label }) => label)
+  return [...labels, null].map((month, index) => ({
     month,
     turnover: turnovers[index],
     orders: orders[index]

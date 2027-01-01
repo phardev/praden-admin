@@ -2,9 +2,12 @@
 DashboardCard(:title="title" :subtitle="subtitle" :delay="delay")
   template(#actions)
     ul.monthly-chart__legend(v-if="chart.hasPrevious")
-      li.monthly-chart__legend-item.monthly-chart__legend-item--previous {{ years.previous }}
-      li.monthly-chart__legend-item.monthly-chart__legend-item--current {{ years.current }}
-  .monthly-chart(:class="{ 'monthly-chart--revealed': isRevealed }")
+      li.monthly-chart__legend-item.monthly-chart__legend-item--previous {{ period.previousYearLabel }}
+      li.monthly-chart__legend-item.monthly-chart__legend-item--current {{ period.label }}
+  .monthly-chart(
+    :class="{ 'monthly-chart--revealed': isRevealed, 'monthly-chart--dense': chart.months.length > MONTHS_PER_YEAR }"
+    :style="{ '--month-count': chart.months.length }"
+  )
     .monthly-chart__plot
       .monthly-chart__ticks(aria-hidden="true")
         span(v-for="(tick, index) in chart.ticks" :key="index") {{ tick }}
@@ -40,8 +43,8 @@ DashboardCard(:title="title" :subtitle="subtitle" :delay="delay")
               :class="tooltipSideOf(month.index)"
             )
               strong {{ month.label }}
-              span(v-if="chart.hasPrevious && month.previous") {{ $t('dashboard.comparison', { year: years.previous, value: month.previous.label }) }}
-              span(v-if="month.current") {{ chart.hasPrevious ? $t('dashboard.comparison', { year: years.current, value: month.current.label }) : month.current.label }}
+              span(v-if="chart.hasPrevious && month.previous") {{ $t('dashboard.comparison', { year: month.previousYear, value: month.previous.label }) }}
+              span(v-if="month.current") {{ $t('dashboard.comparison', { year: month.year, value: month.current.label }) }}
     .monthly-chart__labels(aria-hidden="true")
       span
       span(v-for="month in chart.months" :key="month.index")
@@ -51,8 +54,8 @@ DashboardCard(:title="title" :subtitle="subtitle" :delay="delay")
 
 <script lang="ts" setup>
 import { useIsRevealed } from '@adapters/primary/nuxt/composables/useRevealOnScroll'
-import type { ComparedYears } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
 import type { DashboardFormat } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
+import type { DashboardPeriodVM } from '@adapters/primary/view-models/dashboard/dashboard-period/getDashboardPeriodVM'
 import type { MonthlyValueVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import {
   AREA_HEIGHT,
@@ -60,8 +63,8 @@ import {
   getMonthlyChartVM
 } from '@adapters/primary/view-models/dashboard/monthly-chart/getMonthlyChartVM'
 
-const FIRST_CENTERED_MONTH = 3
-const LAST_CENTERED_MONTH = 8
+const MONTHS_PER_YEAR = 12
+const SIDE_TOOLTIPS_SHARE = 0.25
 
 const props = withDefaults(
   defineProps<{
@@ -71,7 +74,7 @@ const props = withDefaults(
     format: DashboardFormat
     current: MonthlyValueVM[]
     previous?: MonthlyValueVM[]
-    years: ComparedYears
+    period: DashboardPeriodVM
     delay?: number
   }>(),
   { previous: () => [], delay: 0 }
@@ -79,12 +82,19 @@ const props = withDefaults(
 
 const isRevealed = useIsRevealed()
 const chart = computed(() =>
-  getMonthlyChartVM(props.current, props.previous, props.format)
+  getMonthlyChartVM(
+    props.current,
+    props.previous,
+    props.format,
+    props.period.months
+  )
 )
 
 const tooltipSideOf = (monthIndex: number): string => {
-  if (monthIndex < FIRST_CENTERED_MONTH) return 'monthly-chart__tooltip--start'
-  if (monthIndex > LAST_CENTERED_MONTH) return 'monthly-chart__tooltip--end'
+  const monthCount = chart.value.months.length
+  const sideCount = monthCount * SIDE_TOOLTIPS_SHARE
+  if (monthIndex < sideCount) return 'monthly-chart__tooltip--start'
+  if (monthIndex >= monthCount - sideCount) return 'monthly-chart__tooltip--end'
   return 'monthly-chart__tooltip--center'
 }
 </script>
@@ -256,7 +266,7 @@ const tooltipSideOf = (monthIndex: number): string => {
 
 .monthly-chart__labels {
   display: grid;
-  grid-template-columns: var(--ticks-width) repeat(12, minmax(0, 1fr));
+  grid-template-columns: var(--ticks-width) repeat(var(--month-count), minmax(0, 1fr));
   margin-top: 8px;
   color: #7a6470;
   font-size: 11px;
@@ -265,6 +275,14 @@ const tooltipSideOf = (monthIndex: number): string => {
 
 .monthly-chart__short-label {
   display: none;
+}
+
+.monthly-chart--dense .monthly-chart__label {
+  display: none;
+}
+
+.monthly-chart--dense .monthly-chart__short-label {
+  display: inline;
 }
 
 @container (max-width: 420px) {

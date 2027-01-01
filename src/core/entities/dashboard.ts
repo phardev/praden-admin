@@ -143,9 +143,17 @@ export const emptyCartStatistics = (): CartStatistics => ({
   topAbandonedProducts: []
 })
 
+export interface DashboardPeriod {
+  startDate: string
+  endDate: string
+}
+
 export interface Dashboard {
+  period: DashboardPeriod
+  comparedPeriod: DashboardPeriod
   monthlySales: MonthlySales[]
   previousYearMonthlySales: MonthlySales[]
+  comparedMonthlySales: MonthlySales[]
   totalSales: TotalSales
   previousYearTotalSales: TotalSales
   topProducts: TopProduct[]
@@ -169,8 +177,17 @@ const emptyTotalSales = (): TotalSales => ({
 })
 
 export const emptyDashboard = (): Dashboard => ({
+  period: {
+    startDate: '2026-01-01T00:00:00Z',
+    endDate: '2026-12-31T23:59:59Z'
+  },
+  comparedPeriod: {
+    startDate: '2025-01-01T00:00:00Z',
+    endDate: '2025-12-31T23:59:59Z'
+  },
   monthlySales: [],
   previousYearMonthlySales: [],
+  comparedMonthlySales: [],
   totalSales: emptyTotalSales(),
   previousYearTotalSales: emptyTotalSales(),
   topProducts: [],

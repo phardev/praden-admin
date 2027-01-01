@@ -33,6 +33,10 @@ const emit = defineEmits(['update:model-value', 'close'])
 const date = computed({
   get: () => props.modelValue,
   set: (value) => {
+    if (!value) {
+      emit('update:model-value', null)
+      return
+    }
     const tmp = new Date(value)
     if (props.isEndDate) {
       tmp.setHours(23, 59, 59, 999)
@@ -56,3 +60,18 @@ const onDayClick = (day: any, event: MouseEvent) => {
   }
 }
 </script>
+
+<style>
+.vc-primary {
+  --vc-accent-50: rgb(var(--color-primary-50));
+  --vc-accent-100: rgb(var(--color-primary-100));
+  --vc-accent-200: rgb(var(--color-primary-200));
+  --vc-accent-300: rgb(var(--color-primary-300));
+  --vc-accent-400: rgb(var(--color-primary-400));
+  --vc-accent-500: rgb(var(--color-primary-500));
+  --vc-accent-600: rgb(var(--color-primary-600));
+  --vc-accent-700: rgb(var(--color-primary-700));
+  --vc-accent-800: rgb(var(--color-primary-800));
+  --vc-accent-900: rgb(var(--color-primary-900));
+}
+</style>

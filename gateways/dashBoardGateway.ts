@@ -1,10 +1,12 @@
 import { RealDashboardGateway } from '@adapters/secondary/dashboard-gateways/realDashboardGateway'
+import { emptyDashboard } from '@core/entities/dashboard'
 import { DashboardGateway } from '@core/gateways/dashboardGateway'
 import { InMemoryDashboardGateway } from '@core/usecases/dashboard/get-dashboard/inMemoryDashboardGateway'
 import { isLocalEnv } from '@utils/env'
 
 const gateway = new InMemoryDashboardGateway()
 gateway.feedWith({
+  ...emptyDashboard(),
   monthlySales: [
     {
       month: '2026-01',

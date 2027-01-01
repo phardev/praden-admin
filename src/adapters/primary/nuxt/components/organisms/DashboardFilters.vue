@@ -33,7 +33,7 @@ div
         DashboardFilterFields(v-model="filters" stacked)
         .dashboard-filters__panel-actions
           UButton(color="gray" variant="soft" size="xl" block :disabled="isLoading" @click="resetFromPanel") {{ $t('common.reset') }}
-          UButton(type="submit" size="xl" block :loading="isLoading") {{ $t('dashboard.refresh') }}
+          UButton(type="submit" size="xl" block :loading="isLoading" :disabled="isPeriodInvalid") {{ $t('dashboard.refresh') }}
   DashboardCard(v-else :delay="80" still)
     form.dashboard-filters__bar(:aria-label="$t('dashboard.filters.title')" @submit.prevent="emit('refresh')")
       DashboardFilterFields(v-model="filters")
@@ -51,6 +51,7 @@ div
           size="lg"
           icon="i-heroicons-arrow-path"
           :loading="isLoading"
+          :disabled="isPeriodInvalid"
         ) {{ $t('dashboard.refresh') }}
 </template>
 
@@ -59,7 +60,8 @@ import { prefersReducedMotion } from '@adapters/primary/nuxt/composables/prefers
 import { useIsMobile } from '@adapters/primary/nuxt/composables/useIsMobile'
 import {
   type DashboardFilters,
-  filterChipsOf
+  filterChipsOf,
+  isPeriodInverted
 } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
 
 const props = defineProps<{
@@ -77,6 +79,7 @@ const emit = defineEmits<{
 const isMobile = useIsMobile()
 const isMotionReduced = prefersReducedMotion()
 const isPanelOpen = ref(false)
+const isPeriodInvalid = computed(() => isPeriodInverted(filters.value))
 const chips = computed(() => filterChipsOf(props.appliedFilters))
 
 const applyFromPanel = () => {

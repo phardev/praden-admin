@@ -1,4 +1,8 @@
-import { type Dashboard, emptyCartStatistics } from '@core/entities/dashboard'
+import {
+  type Dashboard,
+  emptyCartStatistics,
+  emptyDashboard
+} from '@core/entities/dashboard'
 import type { DashboardParams } from '@core/gateways/dashboardGateway'
 import { InMemoryDashboardGateway } from '@core/usecases/dashboard/get-dashboard/inMemoryDashboardGateway'
 import { useStatsStore } from '@store/statsStore'
@@ -17,6 +21,7 @@ describe('GetDashboard', () => {
     dashboardGateway = new InMemoryDashboardGateway()
     params = {}
     mockData = {
+      ...emptyDashboard(),
       monthlySales: [
         {
           month: '2026-01',
@@ -233,6 +238,9 @@ describe('GetDashboard', () => {
     }
     await whenGetDashboardData()
     expect(statsStore.dashboard).toStrictEqual({
+      period: mockData.period,
+      comparedPeriod: mockData.comparedPeriod,
+      comparedMonthlySales: mockData.comparedMonthlySales,
       monthlySales: mockData.monthlySales,
       previousYearMonthlySales: mockData.previousYearMonthlySales,
       totalSales: mockData.totalSales,
@@ -256,6 +264,9 @@ describe('GetDashboard', () => {
     }
     await whenGetDashboardData()
     expect(statsStore.dashboard).toStrictEqual({
+      period: mockData.period,
+      comparedPeriod: mockData.comparedPeriod,
+      comparedMonthlySales: mockData.comparedMonthlySales,
       monthlySales: [mockData.monthlySales[1]],
       previousYearMonthlySales: mockData.previousYearMonthlySales,
       totalSales: {
@@ -285,6 +296,9 @@ describe('GetDashboard', () => {
     }
     await whenGetDashboardData()
     expect(statsStore.dashboard).toStrictEqual({
+      period: mockData.period,
+      comparedPeriod: mockData.comparedPeriod,
+      comparedMonthlySales: mockData.comparedMonthlySales,
       monthlySales: mockData.monthlySales,
       previousYearMonthlySales: mockData.previousYearMonthlySales,
       totalSales: mockData.totalSales,
@@ -307,6 +321,9 @@ describe('GetDashboard', () => {
     }
     await whenGetDashboardData()
     expect(statsStore.dashboard).toStrictEqual({
+      period: mockData.period,
+      comparedPeriod: mockData.comparedPeriod,
+      comparedMonthlySales: mockData.comparedMonthlySales,
       monthlySales: mockData.monthlySales,
       previousYearMonthlySales: mockData.previousYearMonthlySales,
       totalSales: mockData.totalSales,

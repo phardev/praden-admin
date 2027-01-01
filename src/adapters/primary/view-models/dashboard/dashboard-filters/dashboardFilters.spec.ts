@@ -1,11 +1,11 @@
 import {
-  comparedYearsOf,
   type DashboardFilters,
   dashboardParamsOf,
   defaultDashboardFilters,
   filterChipsOf,
   hasDateFilters,
   hasProductFilters,
+  isPeriodInverted,
   periodVMOf,
   searchOptions
 } from './dashboardFilters'
@@ -39,7 +39,7 @@ describe('dashboardFilters', () => {
       })
     ).toStrictEqual({
       productLimit: 20,
-      startDate: new Date(startDate),
+      startDate: new Date('2025-03-01T00:00:00Z'),
       endDate: new Date(endDate),
       laboratoryUuid: laboratory.uuid,
       categoryUuid: category.uuid,
@@ -70,21 +70,27 @@ describe('dashboardFilters', () => {
     expect(hasDateFilters(defaultDashboardFilters())).toBe(false)
   })
 
-  it('should compare the present year with the one before', () => {
-    const now = new Date('2026-06-15T12:00:00Z').getTime()
-    expect(comparedYearsOf(defaultDashboardFilters(), now)).toStrictEqual({
-      current: '2026',
-      previous: '2025'
-    })
+  it('should see a period ending before its start as inverted', () => {
+    expect(isPeriodInverted({ startDate: endDate, endDate: startDate })).toBe(
+      true
+    )
   })
 
-  it('should compare the year of the end date with the one before', () => {
-    const now = new Date('2026-06-15T12:00:00Z').getTime()
-    expect(comparedYearsOf(filtersWith({ endDate }), now)).toStrictEqual({
-      current: '2025',
-      previous: '2024'
-    })
-  })
+  it.each([
+    { period: 'in order', startDate, endDate },
+    {
+      period: 'of one day picked in the afternoon',
+      startDate: new Date('2025-03-01T15:00:00Z').getTime(),
+      endDate: startDate
+    },
+    { period: 'without end', startDate, endDate: null },
+    { period: 'without start', startDate: null, endDate }
+  ])(
+    'should not see a period $period as inverted',
+    ({ startDate, endDate }) => {
+      expect(isPeriodInverted({ startDate, endDate })).toBe(false)
+    }
+  )
 
   it('should show the dates of the period', () => {
     expect(periodVMOf({ startDate, endDate: null })).toStrictEqual({

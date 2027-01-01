@@ -1,11 +1,12 @@
 import {
-  comparedYearsOf,
   type DashboardFilters,
   dashboardParamsOf,
   defaultDashboardFilters,
   hasDateFilters,
-  hasProductFilters
+  hasProductFilters,
+  isPeriodInverted
 } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
+import { getDashboardPeriodVM } from '@adapters/primary/view-models/dashboard/dashboard-period/getDashboardPeriodVM'
 import { getDashboardVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import type { DashboardParams } from '@core/gateways/dashboardGateway'
 import { getDashboard } from '@core/usecases/dashboard/get-dashboard/getDashboard'
@@ -26,6 +27,7 @@ export const useDashboardPage = () => {
   })
 
   const refresh = async () => {
+    if (isPeriodInverted(filters.value)) return
     const requestedFilters = { ...filters.value }
     isLoading.value = true
     try {
@@ -49,9 +51,7 @@ export const useDashboardPage = () => {
     reset,
     dashboard: computed(() => getDashboardVM()),
     params: computed(() => paramsOf(appliedFilters.value)),
-    years: computed(() =>
-      comparedYearsOf(appliedFilters.value, useDateProvider().now())
-    ),
+    period: computed(() => getDashboardPeriodVM(useDateProvider().now())),
     areProductFiltersApplied: computed(() =>
       hasProductFilters(appliedFilters.value)
     ),

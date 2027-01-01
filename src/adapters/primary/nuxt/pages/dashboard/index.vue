@@ -8,7 +8,7 @@
           span(aria-hidden="true") /
           strong {{ $t('dashboard.title') }}
         h1.dashboard-page__title {{ $t('dashboard.title') }}
-        p.dashboard-page__subtitle {{ $t('dashboard.subtitle', { year: years.current, previousYear: years.previous }) }}
+        p.dashboard-page__subtitle {{ $t('dashboard.subtitle', { period: period.label, comparedPeriod: period.comparedLabel }) }}
       DashboardFilters(
         v-model="filters"
         :applied-filters="appliedFilters"
@@ -29,18 +29,18 @@
             TurnoverMilestoneCard(
               v-if="kpi.name === 'turnover' && dashboard.isTurnoverMilestoneReached"
               :kpi="kpi"
-              :previous-year="years.previous"
+              :compared-period="period.comparedLabel"
             )
             DashboardKpiCard(
               v-else
               :kpi="kpi"
-              :previous-year="years.previous"
+              :compared-period="period.comparedLabel"
               :highlighted="kpi.name === 'turnover'"
             )
 
       DashboardSection(
         :title="$t('dashboard.sections.sales.title')"
-        :subtitle="$t('dashboard.sections.sales.subtitle', { year: years.current, previousYear: years.previous })"
+        :subtitle="$t('dashboard.sections.sales.subtitle', { period: period.label, previousPeriod: period.previousYearLabel })"
       )
         .dashboard-page__pair
           DashboardMonthlyChart(
@@ -50,7 +50,7 @@
             format="count"
             :current="monthlyValuesOf(dashboard.monthlySales, 'count')"
             :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'count')"
-            :years="years"
+            :period="period"
             :delay="60"
           )
           DashboardMonthlyChart(
@@ -60,7 +60,7 @@
             format="currency"
             :current="monthlyValuesOf(dashboard.monthlySales, 'turnover')"
             :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'turnover')"
-            :years="years"
+            :period="period"
             :delay="140"
           )
         DashboardCard.dashboard-page__next(
@@ -70,8 +70,9 @@
           :delay="200"
         )
           DashboardEvolution(
-            :current-year-sales="dashboard.monthlySales"
-            :previous-year-sales="dashboard.previousYearMonthlySales"
+            :sales="dashboard.monthlySales"
+            :compared-sales="dashboard.comparedMonthlySales"
+            :months="period.months"
           )
 
       DashboardSection(
@@ -96,7 +97,7 @@
       )
         DashboardLogistics(
           :dashboard="dashboard"
-          :years="years"
+          :period="period"
           :show-delivery="!areProductFiltersApplied"
           :show-stock="!areDateFiltersApplied"
         )
@@ -116,7 +117,7 @@
               kind="bars"
               format="count"
               :current="monthlyValuesOf(dashboard.userStatistics.monthlyNewsletterSubscriptions, 'count')"
-              :years="years"
+              :period="period"
               :delay="120"
             )
             DashboardCard(:title="$t('dashboard.userStatistics.adoptionRate')" :delay="200")
@@ -137,7 +138,7 @@
               format="count"
               :current="dashboard.cartStatistics.monthlyAbandoned"
               :previous="dashboard.cartStatistics.previousYearMonthlyAbandoned"
-              :years="years"
+              :period="period"
               :delay="60"
             )
             DashboardMonthlyChart(
@@ -147,7 +148,7 @@
               format="percentage"
               :current="dashboard.cartStatistics.monthlyAbandonmentRate"
               :previous="dashboard.cartStatistics.previousYearMonthlyAbandonmentRate"
-              :years="years"
+              :period="period"
               :delay="130"
             )
             DashboardMonthlyChart(
@@ -157,7 +158,7 @@
               format="currency"
               :current="dashboard.cartStatistics.monthlyAbandonedValue"
               :previous="dashboard.cartStatistics.previousYearMonthlyAbandonedValue"
-              :years="years"
+              :period="period"
               :delay="200"
             )
 
@@ -225,7 +226,7 @@ const {
   reset,
   dashboard,
   params,
-  years,
+  period,
   areProductFiltersApplied,
   areDateFiltersApplied,
   isPromotionFilterApplied

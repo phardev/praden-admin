@@ -27,7 +27,7 @@
     format="currency"
     :current="monthlyValuesOf(dashboard.monthlySales, 'deliveryPrice')"
     :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'deliveryPrice')"
-    :years="years"
+    :period="period"
     :delay="140"
   )
   DashboardMonthlyChart(
@@ -37,14 +37,14 @@
     format="currency"
     :current="monthlyValuesOf(dashboard.monthlySales, 'canceledTurnover')"
     :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'canceledTurnover')"
-    :years="years"
+    :period="period"
     :delay="220"
   )
 </template>
 
 <script lang="ts" setup>
 import { useIsMobile } from '@adapters/primary/nuxt/composables/useIsMobile'
-import type { ComparedYears } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
+import type { DashboardPeriodVM } from '@adapters/primary/view-models/dashboard/dashboard-period/getDashboardPeriodVM'
 import { getDonutVM } from '@adapters/primary/view-models/dashboard/donut/getDonutVM'
 import { taxRateColorOf } from '@adapters/primary/view-models/dashboard/donut/taxRateColor'
 import type {
@@ -65,7 +65,7 @@ const STOCK_COLORS = ['#0ea5a4', '#e5484d']
 
 const props = defineProps<{
   dashboard: DashboardVM
-  years: ComparedYears
+  period: DashboardPeriodVM
   showDelivery: boolean
   showStock: boolean
 }>()

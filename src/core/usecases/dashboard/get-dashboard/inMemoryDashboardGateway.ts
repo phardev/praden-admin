@@ -1,7 +1,7 @@
 import {
   type CategoryQuantities,
   type Dashboard,
-  emptyCartStatistics
+  emptyDashboard
 } from '@core/entities/dashboard'
 import type {
   CategoryQuantitiesParams,
@@ -18,47 +18,7 @@ export class InMemoryDashboardGateway implements DashboardGateway {
   private error: Error | undefined
 
   constructor() {
-    this.mockData = {
-      monthlySales: [],
-      previousYearMonthlySales: [],
-      totalSales: {
-        count: 0,
-        turnover: 0,
-        turnoverHT: 0,
-        averageBasketValue: 0,
-        canceledTurnover: 0,
-        deliveryPrice: 0
-      },
-      previousYearTotalSales: {
-        count: 0,
-        turnover: 0,
-        turnoverHT: 0,
-        averageBasketValue: 0,
-        canceledTurnover: 0,
-        deliveryPrice: 0
-      },
-      topProducts: [],
-      ordersByDeliveryMethod: [],
-      ordersByLaboratory: [],
-      productQuantitiesByCategory: [],
-      soldQuantity: 0,
-      productStockStats: {
-        inStockCount: 0,
-        outOfStockCount: 0
-      },
-      userStatistics: {
-        totalCustomers: 0,
-        customersWithOrders: 0,
-        newsletterSubscribers: 0,
-        monthlyNewsletterSubscriptions: [],
-        newsletterAdoptionRate: {
-          subscribers: 0,
-          nonSubscribers: 0
-        }
-      },
-      revenueByTaxRate: [],
-      cartStatistics: emptyCartStatistics()
-    }
+    this.mockData = emptyDashboard()
   }
 
   async getDashboardData(params: DashboardParams): Promise<Dashboard> {
@@ -110,6 +70,9 @@ export class InMemoryDashboardGateway implements DashboardGateway {
     const { soldQuantity, categories } = this.categoryQuantitiesFor(params)
 
     return {
+      period: this.mockData.period,
+      comparedPeriod: this.mockData.comparedPeriod,
+      comparedMonthlySales: this.mockData.comparedMonthlySales,
       monthlySales: filteredMonthlySales,
       previousYearMonthlySales: this.mockData.previousYearMonthlySales,
       totalSales: {

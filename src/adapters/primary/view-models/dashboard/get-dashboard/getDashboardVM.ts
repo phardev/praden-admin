@@ -1,3 +1,7 @@
+import {
+  type Month,
+  monthVMsOf
+} from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import type {
   AbandonedProduct,
   CartStatistics,
@@ -23,10 +27,8 @@ const isTurnoverMilestoneReachedFor = (turnoverInEuros: number): boolean =>
 export const calculateEvolution = (
   current: number,
   previous: number
-): number => {
-  if (previous === 0) {
-    return current > 0 ? 100 : 0
-  }
+): number | null => {
+  if (previous === 0) return null
   return ((current - previous) / previous) * 100
 }
 
@@ -43,40 +45,34 @@ export interface MonthlySalesVM
 
 export type EvolutionMetric = 'count' | 'turnover'
 
-const MONTHS_OF_YEAR = Array.from({ length: 12 }, (_, index) =>
-  String(index + 1).padStart(2, '0')
-)
-
-const indexByMonthOfYear = (
-  data: MonthlySalesVM[]
-): Map<string, MonthlySalesVM> =>
-  new Map(data.map((item) => [item.month.split('-')[1], item]))
+const metricByMonth = (
+  data: MonthlySalesVM[],
+  metric: EvolutionMetric
+): Map<Month, number> => new Map(data.map((item) => [item.month, item[metric]]))
 
 const sumMetric = (data: MonthlySalesVM[], metric: EvolutionMetric): number =>
   data.reduce((total, item) => total + item[metric], 0)
 
 export const computeMonthlyEvolutions = (
-  currentYearData: MonthlySalesVM[],
-  previousYearData: MonthlySalesVM[],
-  metric: EvolutionMetric
+  sales: MonthlySalesVM[],
+  comparedSales: MonthlySalesVM[],
+  metric: EvolutionMetric,
+  months: Month[]
 ): (number | null)[] => {
-  const currentByMonth = indexByMonthOfYear(currentYearData)
-  const previousByMonth = indexByMonthOfYear(previousYearData)
-  const monthlyEvolutions = MONTHS_OF_YEAR.map((month) => {
-    const current = currentByMonth.get(month)
-    if (!current) {
-      return null
-    }
-    return calculateEvolution(
-      current[metric],
-      previousByMonth.get(month)?.[metric] ?? 0
-    )
-  })
-  const yearEvolution = calculateEvolution(
-    sumMetric(currentYearData, metric),
-    sumMetric(previousYearData, metric)
+  const current = metricByMonth(sales, metric)
+  const compared = metricByMonth(comparedSales, metric)
+  const monthlyEvolutions = monthVMsOf(months).map(
+    ({ month, previousYearMonth }) =>
+      calculateEvolution(
+        current.get(month) ?? 0,
+        compared.get(previousYearMonth) ?? 0
+      )
   )
-  return [...monthlyEvolutions, yearEvolution]
+  const totalEvolution = calculateEvolution(
+    sumMetric(sales, metric),
+    sumMetric(comparedSales, metric)
+  )
+  return [...monthlyEvolutions, totalEvolution]
 }
 
 export interface TotalSalesVM
@@ -207,6 +203,7 @@ const cartStatisticsVMOf = ({
 export interface DashboardVM {
   monthlySales: MonthlySalesVM[]
   previousYearMonthlySales: MonthlySalesVM[]
+  comparedMonthlySales: MonthlySalesVM[]
   totalSales: TotalSalesVM
   previousYearTotalSales: TotalSalesVM
   topProducts: TopProduct[]
@@ -228,6 +225,7 @@ export const getDashboardVM = (): DashboardVM => {
     return {
       monthlySales: [],
       previousYearMonthlySales: [],
+      comparedMonthlySales: [],
       totalSales: {
         count: 0,
         turnover: 0,
@@ -283,6 +281,7 @@ export const getDashboardVM = (): DashboardVM => {
   return {
     monthlySales: mapSalesToVM(dashboard.monthlySales),
     previousYearMonthlySales: mapSalesToVM(dashboard.previousYearMonthlySales),
+    comparedMonthlySales: mapSalesToVM(dashboard.comparedMonthlySales),
     totalSales: {
       ...dashboard.totalSales,
       turnover: turnoverInEuros,

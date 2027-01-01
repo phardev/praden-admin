@@ -470,7 +470,8 @@
       "subtitle": "Chiffre d'affaires et nombre de commandes, mois par mois",
       "ordersShortLabel": "Cmd",
       "total": "Total",
-      "notAvailable": "--"
+      "notAvailable": "--",
+      "unavailable": "Évolution non disponible"
     },
     "topProducts": {
       "title": "Produits les plus vendus",
@@ -522,7 +523,7 @@
       "cartsUnit": "paniers"
     },
     "breadcrumb": "Statistiques",
-    "subtitle": "Ventes {year}, comparées à {previousYear}",
+    "subtitle": "Ventes : {period} · Comparaison : {comparedPeriod}",
     "accessDenied": {
       "title": "Accès refusé",
       "message": "Vous n'avez pas l'autorisation d'accéder au tableau de bord."
@@ -547,6 +548,7 @@
       "endDate": "Date de fin",
       "clearStartDate": "Effacer la date de début",
       "clearEndDate": "Effacer la date de fin",
+      "invertedPeriod": "La date de fin précède la date de début.",
       "productLimit": "Nb produits",
       "chips": {
         "option": "{name}",
@@ -559,7 +561,7 @@
     "sections": {
       "sales": {
         "title": "Ventes et chiffre d'affaires",
-        "subtitle": "Mois par mois, {year} face à {previousYear}"
+        "subtitle": "Mois par mois, {period} face à {previousPeriod}"
       },
       "breakdown": {
         "title": "Répartition des ventes",

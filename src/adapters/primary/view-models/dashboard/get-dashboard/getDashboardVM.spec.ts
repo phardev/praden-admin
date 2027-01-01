@@ -1,3 +1,4 @@
+import { monthsOfYear } from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import {
   type CartStatistics,
   type Dashboard,
@@ -26,7 +27,17 @@ describe('getDashboardVM', () => {
   })
 
   it('should convert prices from cents to euros', () => {
+    const comparedJanuary = {
+      month: '2025-01',
+      count: 90,
+      turnover: 750000,
+      canceledTurnover: 12000,
+      averageBasketValue: 8333,
+      deliveryPrice: 6000
+    }
     const mockDashboard: Dashboard = {
+      ...emptyDashboard(),
+      comparedMonthlySales: [comparedJanuary],
       monthlySales: [
         {
           month: '2026-01',
@@ -162,6 +173,9 @@ describe('getDashboardVM', () => {
       previousYearMonthlySales: mapSalesToExpected(
         mockDashboard.previousYearMonthlySales
       ),
+      comparedMonthlySales: mapSalesToExpected(
+        mockDashboard.comparedMonthlySales
+      ),
       totalSales: {
         count: mockDashboard.totalSales.count,
         turnover: mockDashboard.totalSales.turnover / 100,
@@ -296,6 +310,7 @@ describe('getDashboardVM', () => {
     expect(res).toStrictEqual({
       monthlySales: [],
       previousYearMonthlySales: [],
+      comparedMonthlySales: [],
       totalSales: {
         count: 0,
         turnover: 0,
@@ -384,6 +399,10 @@ describe('calculateEvolution', () => {
 
     expect(result).toBe(20)
   })
+
+  it('should have no evolution without anything to compare with', () => {
+    expect(calculateEvolution(1200, 0)).toBe(null)
+  })
 })
 
 describe('computeMonthlyEvolutions', () => {
@@ -404,26 +423,43 @@ describe('computeMonthlyEvolutions', () => {
     monthlySales('2026-01', 150, 1100),
     monthlySales('2026-02', 50, 400)
   ]
-  const previousYear = [
+  const compared = [
     monthlySales('2025-01', 100, 1000),
     monthlySales('2025-02', 100, 500),
     monthlySales('2025-03', 50, 500)
   ]
-  const monthsWithoutCurrentData = Array(10).fill(null)
+  const monthsNotCompared = Array(9).fill(null)
 
-  it('should compute order count evolution per month and for the whole year', () => {
-    const result = computeMonthlyEvolutions(currentYear, previousYear, 'count')
-
-    expect(result).toStrictEqual([50, -50, ...monthsWithoutCurrentData, -20])
+  it('should compute order count evolution per month and for the whole period', () => {
+    expect(
+      computeMonthlyEvolutions(
+        currentYear,
+        compared,
+        'count',
+        monthsOfYear(2026)
+      )
+    ).toStrictEqual([50, -50, -100, ...monthsNotCompared, -20])
   })
 
-  it('should compute turnover evolution per month and for the whole year', () => {
-    const result = computeMonthlyEvolutions(
-      currentYear,
-      previousYear,
-      'turnover'
-    )
+  it('should compute turnover evolution per month and for the whole period', () => {
+    expect(
+      computeMonthlyEvolutions(
+        currentYear,
+        compared,
+        'turnover',
+        monthsOfYear(2026)
+      )
+    ).toStrictEqual([10, -20, -100, ...monthsNotCompared, -25])
+  })
 
-    expect(result).toStrictEqual([10, -20, ...monthsWithoutCurrentData, -25])
+  it('should compare each month with the year before over several years', () => {
+    expect(
+      computeMonthlyEvolutions(
+        [monthlySales('2025-12', 60, 0), monthlySales('2026-01', 30, 0)],
+        [monthlySales('2024-12', 40, 0), monthlySales('2025-01', 60, 0)],
+        'count',
+        ['2025-12', '2026-01']
+      )
+    ).toStrictEqual([50, -50, -10])
   })
 })

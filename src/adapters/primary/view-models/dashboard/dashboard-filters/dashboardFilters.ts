@@ -17,11 +17,6 @@ export interface DashboardFilters {
   promotionOnly: boolean
 }
 
-export interface ComparedYears {
-  current: string
-  previous: string
-}
-
 export const defaultDashboardFilters = (): DashboardFilters => ({
   category: null,
   laboratory: null,
@@ -31,11 +26,17 @@ export const defaultDashboardFilters = (): DashboardFilters => ({
   promotionOnly: false
 })
 
+const startOfDay = (timestamp: number): Date => {
+  const day = new Date(timestamp)
+  day.setHours(0, 0, 0, 0)
+  return day
+}
+
 export const dashboardParamsOf = (
   filters: DashboardFilters
 ): DashboardParams => ({
   ...(filters.productLimit && { productLimit: filters.productLimit }),
-  ...(filters.startDate && { startDate: new Date(filters.startDate) }),
+  ...(filters.startDate && { startDate: startOfDay(filters.startDate) }),
   ...(filters.endDate && { endDate: new Date(filters.endDate) }),
   ...(filters.laboratory && { laboratoryUuid: filters.laboratory.uuid }),
   ...(filters.category && { categoryUuid: filters.category.uuid }),
@@ -48,13 +49,11 @@ export const hasProductFilters = (filters: DashboardFilters): boolean =>
 export const hasDateFilters = (filters: DashboardFilters): boolean =>
   !!filters.startDate || !!filters.endDate
 
-export const comparedYearsOf = (
-  filters: DashboardFilters,
-  now: number
-): ComparedYears => {
-  const year = new Date(filters.endDate ?? now).getFullYear()
-  return { current: String(year), previous: String(year - 1) }
-}
+export const isPeriodInverted = ({
+  startDate,
+  endDate
+}: Pick<DashboardFilters, 'startDate' | 'endDate'>): boolean =>
+  !!startDate && !!endDate && startOfDay(startDate) > new Date(endDate)
 
 const formatDay = (timestamp: number): string =>
   new Date(timestamp).toLocaleDateString('fr-FR', {

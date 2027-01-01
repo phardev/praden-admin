@@ -18,7 +18,11 @@
       :search="searchLaboratories"
       :placeholder="$t('dashboard.filters.allLaboratories')"
     )
-  UFormGroup.dashboard-filter-fields__period(:label="$t('dashboard.filters.period')" name="period")
+  UFormGroup.dashboard-filter-fields__period(
+    :label="$t('dashboard.filters.period')"
+    name="period"
+    :error="isPeriodInverted(filters) && $t('dashboard.filters.invertedPeriod')"
+  )
     DashboardPeriodField(v-model:start="startDate" v-model:end="endDate" :inline="stacked")
   UFormGroup.dashboard-filter-fields__limit(:label="$t('dashboard.filters.productLimit')" name="productLimit")
     UInput(v-model.number="productLimit" type="number" size="lg" :min="1" :max="100")
@@ -32,6 +36,7 @@ import { getCategoriesVM } from '@adapters/primary/view-models/categories/get-ca
 import {
   type DashboardFilters,
   type FilterOption,
+  isPeriodInverted,
   searchOptions
 } from '@adapters/primary/view-models/dashboard/dashboard-filters/dashboardFilters'
 import { getLaboratoriesVM } from '@adapters/primary/view-models/laboratories/get-laboratories/getLaboratoriesVM'

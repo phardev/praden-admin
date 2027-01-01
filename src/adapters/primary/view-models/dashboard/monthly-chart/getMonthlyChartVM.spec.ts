@@ -1,10 +1,21 @@
+import type { DashboardFormat } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
+import { monthsOfYear } from '@adapters/primary/view-models/dashboard/dashboard-period/dashboardMonths'
 import type { MonthlyValueVM } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
-import { getMonthlyChartVM, monthlyValuesOf } from './getMonthlyChartVM'
+import {
+  getMonthlyChartVM as chartVMOf,
+  monthlyValuesOf
+} from './getMonthlyChartVM'
 
 const january: MonthlyValueVM = { month: '2026-01', value: 60 }
 const february: MonthlyValueVM = { month: '2026-02', value: 120 }
 const april: MonthlyValueVM = { month: '2026-04', value: 30 }
 const previousJanuary: MonthlyValueVM = { month: '2025-01', value: 12 }
+
+const getMonthlyChartVM = (
+  current: MonthlyValueVM[],
+  previous: MonthlyValueVM[],
+  format: DashboardFormat
+) => chartVMOf(current, previous, format, monthsOfYear(2026))
 
 describe('getMonthlyChartVM', () => {
   it('should place both years in the same month', () => {
@@ -13,8 +24,12 @@ describe('getMonthlyChartVM', () => {
         .months[0]
     ).toStrictEqual({
       index: 0,
+      month: '2026-01',
+      previousYearMonth: '2025-01',
       label: 'Jan',
       shortLabel: 'J',
+      year: '2026',
+      previousYear: '2025',
       current: { height: 50, label: '60' },
       previous: { height: 10, label: '12' }
     })
@@ -25,18 +40,51 @@ describe('getMonthlyChartVM', () => {
       getMonthlyChartVM([january], [previousJanuary], 'count').months[11]
     ).toStrictEqual({
       index: 11,
+      month: '2026-12',
+      previousYearMonth: '2025-12',
       label: 'Déc',
       shortLabel: 'D',
+      year: '2026',
+      previousYear: '2025',
       current: null,
       previous: null
     })
   })
 
-  it('should keep the latest year when a month is present twice', () => {
+  it('should keep the same month of two years apart', () => {
+    const december2025 = { month: '2025-12', value: 30 }
+    const december2026 = { month: '2026-12', value: 60 }
+    const { months } = chartVMOf([december2025, december2026], [], 'count', [
+      ...monthsOfYear(2025),
+      ...monthsOfYear(2026)
+    ])
+    expect([
+      months[11].current?.label,
+      months[23].current?.label
+    ]).toStrictEqual(['30', '60'])
+  })
+
+  it('should compare each month with the one of the year before over two years', () => {
+    const { months } = chartVMOf(
+      [{ month: '2026-12', value: 21 }],
+      [
+        { month: '2025-12', value: 11 },
+        { month: '2026-01', value: 19 }
+      ],
+      'count',
+      ['2026-12', '2027-01']
+    )
     expect(
-      getMonthlyChartVM([january, { month: '2025-01', value: 30 }], [], 'count')
-        .months[0].current?.label
-    ).toBe('60')
+      months.map(({ year, current, previousYear, previous }) => [
+        year,
+        current?.label,
+        previousYear,
+        previous?.label
+      ])
+    ).toStrictEqual([
+      ['2026', '21', '2025', '11'],
+      ['2027', undefined, '2026', '19']
+    ])
   })
 
   it('should graduate the axis above the highest value', () => {

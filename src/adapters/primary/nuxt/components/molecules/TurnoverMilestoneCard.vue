@@ -6,7 +6,7 @@
     .turnover-milestone__wave
   DashboardKpiCard.turnover-milestone__card(
     :kpi="kpi"
-    :previous-year="previousYear"
+    :compared-period="comparedPeriod"
     highlighted
   )
     template(#amount="{ amount }")
@@ -51,7 +51,7 @@ const SPARK_DELAY_GROUPS = 3
 
 defineProps<{
   kpi: KpiVM
-  previousYear: string
+  comparedPeriod: string
 }>()
 
 const isRevealed = useIsRevealed()
