@@ -3,9 +3,8 @@
   slot(name="corner")
   p.dashboard-kpi__title {{ $t(kpi.titleKey) }}
   .dashboard-kpi__amount
-    span.sr-only {{ finalAmount }}
-    slot(name="amount" :amount="displayedAmount")
-      span.dashboard-kpi__value(aria-hidden="true") {{ displayedAmount }}
+    slot(name="amount" :amount="amount")
+      span.dashboard-kpi__value {{ amount }}
   .dashboard-kpi__comparison(v-if="kpi.previousValue !== undefined")
     DashboardEvolutionBadge(v-if="kpi.evolution" :evolution="kpi.evolution")
     span.dashboard-kpi__previous(v-else) {{ $t('dashboard.evolution.unavailable') }}
@@ -14,12 +13,8 @@
 </template>
 
 <script lang="ts" setup>
-import { useCountUp } from '@adapters/primary/nuxt/composables/useCountUp'
-import { useIsRevealed } from '@adapters/primary/nuxt/composables/useRevealOnScroll'
 import { formatDashboardValue } from '@adapters/primary/view-models/dashboard/dashboard-formats/dashboardFormats'
 import type { KpiVM } from '@adapters/primary/view-models/dashboard/dashboard-kpis/getDashboardKpisVM'
-
-const COUNT_UP_DURATION_MS = 1800
 
 const props = withDefaults(
   defineProps<{
@@ -31,20 +26,11 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
-const isRevealed = useIsRevealed()
-const countedAmount = useCountUp(
-  () => props.kpi.amount ?? 0,
-  COUNT_UP_DURATION_MS,
-  () => isRevealed.value
-)
-
-const formatAmount = (amount: number): string =>
+const amount = computed(() =>
   props.kpi.amount === null
     ? t('dashboard.notApplicable')
-    : formatDashboardValue(amount, props.kpi.format)
-
-const displayedAmount = computed(() => formatAmount(countedAmount.value))
-const finalAmount = computed(() => formatAmount(props.kpi.amount ?? 0))
+    : formatDashboardValue(props.kpi.amount, props.kpi.format)
+)
 </script>
 
 <style scoped>

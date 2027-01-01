@@ -9,7 +9,7 @@ component.explorer-row(
     | {{ item.name }}
     span.explorer-row__share {{ shareLabel }}
   span.explorer-row__count
-    | {{ item.count }}
+    | {{ $t('dashboard.explorer.boxes', { count: item.count }, item.boxes) }}
     UIcon.explorer-row__chevron(
       v-if="interactive"
       :class="{ 'explorer-row__chevron--open': accordion && item.isExplored }"

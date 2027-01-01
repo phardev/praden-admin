@@ -43,6 +43,7 @@ describe('getCategoryExplorerVM', () => {
           {
             uuid: dermocosmeticSales.uuid,
             name: dermocosmeticSales.name,
+            boxes: 300,
             count: '300',
             share: '80,0\u00a0%',
             width: 100,
@@ -51,6 +52,7 @@ describe('getCategoryExplorerVM', () => {
           {
             uuid: babySales.uuid,
             name: babySales.name,
+            boxes: 100,
             count: '100',
             share: '26,7\u00a0%',
             width: 33.3,
@@ -71,6 +73,7 @@ describe('getCategoryExplorerVM', () => {
           {
             uuid: faceSales.uuid,
             name: faceSales.name,
+            boxes: 200,
             count: '200',
             share: '66,7\u00a0%',
             width: 100,
@@ -79,6 +82,7 @@ describe('getCategoryExplorerVM', () => {
           {
             uuid: solarSales.uuid,
             name: solarSales.name,
+            boxes: 50,
             count: '50',
             share: '16,7\u00a0%',
             width: 25,
@@ -103,6 +107,7 @@ describe('getCategoryExplorerVM', () => {
           {
             uuid: skinSales.uuid,
             name: skinSales.name,
+            boxes: 80,
             count: '80',
             share: '40,0\u00a0%',
             width: 100,

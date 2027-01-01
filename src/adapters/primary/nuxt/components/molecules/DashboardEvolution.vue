@@ -70,8 +70,13 @@ const toneClassOf = (evolution: EvolutionVM | null): string =>
   background: #f9eef4;
 }
 
-.dashboard-evolution__column--total {
+.dashboard-evolution__column--total,
+.dashboard-evolution__column--total:hover {
+  position: sticky;
+  z-index: 1;
+  right: 0;
   background: #fcf3fa;
+  box-shadow: -6px 0 0 white;
 }
 
 .dashboard-evolution__month {

@@ -95,13 +95,13 @@ describe('getDashboardKpisVM', () => {
       }
     )
 
-    it('should not compare a kpi without amount', () => {
+    it('should explain why a kpi has no amount instead of comparing it', () => {
       expect(kpiNamed('deliveryPrice', true)).toStrictEqual({
         name: 'deliveryPrice',
         titleKey: 'dashboard.deliveryPrice',
         amount: null,
         format: 'currency',
-        hint: { key: 'dashboard.deliveryRevenue', values: {} }
+        hint: { key: 'dashboard.unavailable.wholeOrder', values: {} }
       })
     })
   })

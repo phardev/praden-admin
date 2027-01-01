@@ -11,6 +11,7 @@ import { formatCount } from '@utils/formatters'
 export interface ExplorerItemVM {
   uuid: UUID
   name: string
+  boxes: number
   count: string
   share: string
   width: number
@@ -45,6 +46,7 @@ const explorerItemsOf = (
   return sorted.map(({ uuid, name, count }, index) => ({
     uuid,
     name,
+    boxes: count,
     count: formatCount(count),
     share: formatPercentage(percentageOf(count, soldQuantity)),
     width: widths[index],

@@ -14,6 +14,8 @@ UInputMenu(
       :padded="false"
       @click.stop="clear"
     )
+  template(#option-empty="{ query }") {{ $t('common.noResultsFor', { query }) }}
+  template(#empty) {{ $t('common.noOptions') }}
 </template>
 <script lang="ts" setup>
 const model = defineModel({ type: String })

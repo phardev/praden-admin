@@ -5,7 +5,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
       ol
         li {{ rootName ?? $t('dashboard.explorer.allUniverses') }}
         li(v-for="name in exploredNames" :key="name") {{ name }}
-  p.category-explorer__note(v-if="explorer.universes.length > 0") {{ $t('dashboard.overlappingUniverses') }}
+  p.category-explorer__note(v-if="explorer.universes.length > 0") {{ $t('dashboard.overlappingCategories') }}
   p.category-explorer__empty(v-if="explorer.universes.length === 0") {{ $t('dashboard.noData') }}
   ul.category-explorer__accordion(v-else-if="isMobile")
     li(v-for="(universe, index) in explorer.universes" :key="universe.uuid")
@@ -45,7 +45,7 @@ DashboardCard(:title="$t('dashboard.explorer.title')" :subtitle="$t('dashboard.e
             span.category-explorer__universe-name
               | {{ universe.name }}
               small {{ universeShareOf(universe) }}
-            span.category-explorer__universe-count {{ universe.count }}
+            span.category-explorer__universe-count {{ $t('dashboard.explorer.boxes', { count: universe.count }, universe.boxes) }}
     div
       h4.category-explorer__caption {{ categoriesCaption }}
       DashboardExplorerLevel(

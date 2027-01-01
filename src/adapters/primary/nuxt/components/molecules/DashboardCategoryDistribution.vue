@@ -1,7 +1,7 @@
 <template lang="pug">
 p.category-distribution__empty(v-if="items.length === 0") {{ $t('dashboard.noData') }}
 div(v-else)
-  p.category-distribution__note {{ $t('dashboard.overlappingUniverses') }}
+  p.category-distribution__note {{ $t('dashboard.overlappingCategories') }}
   ul.category-distribution__items
     li.category-distribution__item(v-for="(item, index) in displayedItems" :key="item.uuid")
       span.category-distribution__name {{ item.name }}

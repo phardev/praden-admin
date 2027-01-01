@@ -10,7 +10,7 @@
     highlighted
   )
     template(#amount="{ amount }")
-      span.turnover-milestone__amount(aria-hidden="true")
+      span.turnover-milestone__amount
         span.turnover-milestone__value(:class="{ 'turnover-milestone__value--celebrated': isRevealed }") {{ amount }}
         template(v-if="isRevealed")
           span.turnover-milestone__spark(

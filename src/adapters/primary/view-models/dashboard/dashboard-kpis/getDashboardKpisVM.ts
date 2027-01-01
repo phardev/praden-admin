@@ -119,7 +119,11 @@ export const getSalesKpisVM = (
     const { name, titleKey, hintKey, format } = definition
     const kpi = { name, titleKey, format, hint: hintOf(hintKey) }
     if (areProductFiltersApplied && !definition.isApplicableWithProductFilters)
-      return { ...kpi, amount: null }
+      return {
+        ...kpi,
+        amount: null,
+        hint: hintOf('dashboard.unavailable.wholeOrder')
+      }
     const amount = totalSales[name]
     const previousAmount = previousYearTotalSales[name]
     const previousValue = formatDashboardValue(previousAmount, format)

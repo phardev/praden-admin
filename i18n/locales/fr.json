@@ -42,6 +42,8 @@
     "unknown": "Une erreur inattendue est survenue. Veuillez réessayer."
   },
   "common": {
+    "noResultsFor": "Aucun résultat pour « {query} »",
+    "noOptions": "Aucun choix disponible",
     "showFilters": "Afficher les filtres",
     "hideFilters": "Masquer les filtres",
     "reset": "Réinitialiser",
@@ -462,6 +464,8 @@
     "deliveryMethodsDistribution": "Répartition des modes de livraison",
     "laboratoriesDistribution": "Répartition des ventes par laboratoire",
     "categoriesDistribution": "Répartition des ventes par catégorie",
+    "universesDistribution": "Répartition des ventes par univers",
+    "boxesShare": "Part des boîtes vendues",
     "productStockDistribution": "Répartition des produits par stock disponible",
     "evolution": {
       "title": "Évolution par rapport à l'année précédente",
@@ -533,7 +537,15 @@
     "comparison": "{year} : {value}",
     "others": "Autres",
     "leader": "En tête",
-    "overlappingUniverses": "Un produit peut appartenir à plusieurs univers.",
+    "overlappingCategories": "Un produit peut appartenir à plusieurs univers ou catégories : le total des parts peut dépasser 100 %.",
+    "unavailable": {
+      "noPreviousYearSales": "Aucune vente un an plus tôt avec ces filtres : pas de comparaison possible.",
+      "wholeOrder": "Concerne la commande entière : non calculable avec un filtre produit (catégorie, laboratoire ou promotion).",
+      "wholeShop": "Clients et newsletter concernent toute la boutique : retirez les filtres produit pour les afficher.",
+      "wholeCart": "Ces chiffres portent sur des paniers entiers : retirez les filtres produit pour les afficher.",
+      "currentStock": "Le stock est celui d'aujourd'hui : retirez la période pour l'afficher.",
+      "cartPromotions": "Les paniers n'enregistrent pas les promotions : désactivez « En promotion uniquement » pour afficher ce classement."
+    },
     "inEuros": "En euros",
     "salesCount": "Nombre de ventes",
     "filters": {
@@ -565,7 +577,9 @@
       },
       "breakdown": {
         "title": "Répartition des ventes",
-        "subtitle": "Par catégorie et par laboratoire",
+        "subtitle": "Par univers et par laboratoire",
+        "subtitleInCategory": "Par catégorie et par laboratoire",
+        "universes": "Univers",
         "categories": "Catégories",
         "laboratories": "Laboratoires",
         "showAll": "Voir les {count} lignes",
@@ -580,7 +594,7 @@
         "subtitle": "Modes de livraison, frais, stock, TVA et annulations"
       },
       "users": {
-        "subtitle": "Clients et newsletter"
+        "subtitle": "Totaux à ce jour, inscriptions newsletter sur la période"
       },
       "products": {
         "title": "Produits",
@@ -590,6 +604,7 @@
     "explorer": {
       "title": "Explorer les ventes",
       "hint": "Choisissez un univers, puis une catégorie",
+      "boxes": "{count} boîte | {count} boîte | {count} boîtes",
       "breadcrumb": "Niveau affiché",
       "allUniverses": "Tous les univers",
       "universes": "Univers",

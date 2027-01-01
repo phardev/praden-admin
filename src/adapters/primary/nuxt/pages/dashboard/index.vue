@@ -74,15 +74,22 @@
             :compared-sales="dashboard.comparedMonthlySales"
             :months="period.months"
           )
+        DashboardUnavailableCard.dashboard-page__next(
+          v-else
+          :title="$t('dashboard.evolution.title')"
+          :reason="$t('dashboard.unavailable.noPreviousYearSales')"
+          :delay="200"
+        )
 
       DashboardSection(
         :title="$t('dashboard.sections.breakdown.title')"
-        :subtitle="$t('dashboard.sections.breakdown.subtitle')"
+        :subtitle="appliedFilters.category ? $t('dashboard.sections.breakdown.subtitleInCategory') : $t('dashboard.sections.breakdown.subtitle')"
       )
         DashboardSalesBreakdown(
           :categories="dashboard.productQuantitiesByCategory"
           :sold-quantity="dashboard.soldQuantity"
           :laboratories="dashboard.ordersByLaboratory"
+          :root-name="appliedFilters.category?.name"
         )
 
       DashboardSection(
@@ -162,20 +169,38 @@
               :delay="200"
             )
 
+      template(v-else)
+        DashboardSection
+          DashboardUnavailableCard(
+            :title="$t('dashboard.userStatistics.title')"
+            :reason="$t('dashboard.unavailable.wholeShop')"
+          )
+        DashboardSection
+          DashboardUnavailableCard(
+            :title="$t('dashboard.cartStatistics.title')"
+            :reason="$t('dashboard.unavailable.wholeCart')"
+          )
+
       .dashboard-page__products
         DashboardSection(
-          v-if="!isPromotionFilterApplied"
           :class="{ 'dashboard-page__next': isMobile }"
           v-bind="isMobile ? {} : productsHeading"
         )
+          DashboardUnavailableCard(
+            v-if="isPromotionFilterApplied"
+            :title="$t('dashboard.cartStatistics.topAbandonedProducts')"
+            :reason="$t('dashboard.unavailable.cartPromotions')"
+            :delay="60"
+          )
           DashboardTopAbandonedProducts(
+            v-else
             :products="dashboard.cartStatistics.topAbandonedProducts"
             :delay="60"
             @download="downloadTopAbandonedProductsCsv"
           )
         DashboardSection(
-          :class="{ 'dashboard-page__next': !isTopProductsFirst }"
-          v-bind="isTopProductsFirst ? productsHeading : {}"
+          :class="{ 'dashboard-page__next': !isMobile }"
+          v-bind="isMobile ? productsHeading : {}"
         )
           DashboardTopProducts(:products="dashboard.topProducts" @download="downloadTopProductsCsv")
 
@@ -247,13 +272,8 @@ const cartKpis = computed(() => getCartKpisVM(dashboard.value.cartStatistics))
 
 const productsHeading = computed(() => ({
   title: t('dashboard.sections.products.title'),
-  subtitle: isPromotionFilterApplied.value
-    ? undefined
-    : t('dashboard.sections.products.subtitle')
+  subtitle: t('dashboard.sections.products.subtitle')
 }))
-const isTopProductsFirst = computed(
-  () => isMobile.value || isPromotionFilterApplied.value
-)
 
 const adoptionDonut = computed(() => {
   const { subscribers, nonSubscribers } =

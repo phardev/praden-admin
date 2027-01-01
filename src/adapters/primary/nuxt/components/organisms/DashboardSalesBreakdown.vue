@@ -34,9 +34,9 @@ DashboardCard(v-if="isMobile")
       @click="isExpanded = !isExpanded"
     ) {{ isExpanded ? $t('dashboard.sections.breakdown.showLess') : $t('dashboard.sections.breakdown.showAll', { count: selectedTab.itemCount }) }}
 .sales-breakdown__cards(v-else)
-  DashboardCard(:title="$t('dashboard.categoriesDistribution')" :delay="60")
+  DashboardCard(:title="categoriesTab.title" :subtitle="$t('dashboard.boxesShare')" :delay="60")
     DashboardCategoryDistribution(:items="categoryDistribution")
-  DashboardCard(:title="$t('dashboard.laboratoriesDistribution')" :delay="140")
+  DashboardCard(:title="$t('dashboard.laboratoriesDistribution')" :subtitle="$t('dashboard.boxesShare')" :delay="140")
     DashboardDonut(
       :donut="laboratoriesDonut"
       :size="220"
@@ -66,6 +66,7 @@ const props = defineProps<{
   categories: ProductByCategory[]
   soldQuantity: number
   laboratories: OrderByLaboratory[]
+  rootName?: string
 }>()
 
 const { t } = useI18n()
@@ -93,8 +94,12 @@ const laboratoriesDonut = computed(() => {
 
 const categoriesTab = computed(() => ({
   name: 'categories' as const,
-  label: t('dashboard.sections.breakdown.categories'),
-  title: t('dashboard.categoriesDistribution'),
+  label: props.rootName
+    ? t('dashboard.sections.breakdown.categories')
+    : t('dashboard.sections.breakdown.universes'),
+  title: props.rootName
+    ? t('dashboard.categoriesDistribution')
+    : t('dashboard.universesDistribution'),
   itemCount: categoryDistribution.value.length
 }))
 

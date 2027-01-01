@@ -1,5 +1,5 @@
 <template lang="pug">
-.dashboard-logistics(:class="{ 'dashboard-logistics--without-delivery': !showDelivery }")
+.dashboard-logistics
   .dashboard-logistics__donuts
     DashboardCard.dashboard-logistics__wide-donut(
       v-if="showDelivery"
@@ -7,14 +7,25 @@
       :delay="60"
     )
       DashboardDonut(:donut="deliveryDonut" layout="stacked" :size="donutSize")
+    DashboardUnavailableCard.dashboard-logistics__wide-donut(
+      v-else
+      :title="$t('dashboard.deliveryMethodsDistribution')"
+      :reason="$t('dashboard.unavailable.wholeOrder')"
+      :delay="60"
+    )
     DashboardCard(
       v-if="showStock"
       :title="$t('dashboard.productStockDistribution')"
       :delay="60"
     )
       DashboardDonut(:donut="stockDonut" layout="stacked" :size="donutSize")
+    DashboardUnavailableCard(
+      v-else
+      :title="$t('dashboard.productStockDistribution')"
+      :reason="$t('dashboard.unavailable.currentStock')"
+      :delay="60"
+    )
     DashboardCard(
-      :class="{ 'dashboard-logistics__wide-donut': !showStock }"
       :title="$t('dashboard.turnoverByTaxRate.title')"
       :delay="140"
     )
@@ -28,6 +39,12 @@
     :current="monthlyValuesOf(dashboard.monthlySales, 'deliveryPrice')"
     :previous="monthlyValuesOf(dashboard.previousYearMonthlySales, 'deliveryPrice')"
     :period="period"
+    :delay="140"
+  )
+  DashboardUnavailableCard(
+    v-else
+    :title="$t('dashboard.monthlyDeliveryPrice')"
+    :reason="$t('dashboard.unavailable.wholeOrder')"
     :delay="140"
   )
   DashboardMonthlyChart(
@@ -53,11 +70,8 @@ import type {
 } from '@adapters/primary/view-models/dashboard/get-dashboard/getDashboardVM'
 import { monthlyValuesOf } from '@adapters/primary/view-models/dashboard/monthly-chart/getMonthlyChartVM'
 import type { OrderByDeliveryMethod } from '@core/entities/dashboard'
-import { useMediaQuery } from '@vueuse/core'
 
-const NARROW_DESKTOP_QUERY = '(min-width: 1100px) and (max-width: 1279px)'
 const MOBILE_DONUT_SIZE = 150
-const COMPACT_DONUT_SIZE = 136
 const DEFAULT_DONUT_SIZE = 168
 
 const DELIVERY_COLORS = ['#cd1d8d', '#ecadd4', '#7c3aed', '#f59e0b']
@@ -72,16 +86,9 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
-const isNarrowDesktop = useMediaQuery(NARROW_DESKTOP_QUERY)
-const isOnlyDeliveryHidden = computed(
-  () => props.showStock && !props.showDelivery
+const donutSize = computed(() =>
+  isMobile.value ? MOBILE_DONUT_SIZE : DEFAULT_DONUT_SIZE
 )
-const donutSize = computed(() => {
-  if (isMobile.value) return MOBILE_DONUT_SIZE
-  return isNarrowDesktop.value && isOnlyDeliveryHidden.value
-    ? COMPACT_DONUT_SIZE
-    : DEFAULT_DONUT_SIZE
-})
 
 const deliveryDonut = computed(() =>
   getDonutVM(
@@ -143,10 +150,6 @@ const taxRateDonut = computed(() =>
   grid-auto-flow: column;
   grid-column: 1 / -1;
   gap: 16px;
-}
-
-.dashboard-logistics--without-delivery .dashboard-logistics__donuts {
-  grid-column: auto;
 }
 
 @media (max-width: 1099px) {
